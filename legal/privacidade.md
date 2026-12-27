@@ -48,7 +48,7 @@ As conexões são criptografadas (HTTPS). As regras do banco de dados só permit
 
 ## 8. Como excluir a conta
 
-No jogo, abra Opções, Conta e nuvem, Excluir conta. Também é possível pedir pelo e-mail ewscompany16@gmail.com ou pela página de exclusão de conta, sem precisar do aplicativo.
+No jogo, abra Opções, Conta e nuvem, Excluir conta. Também é possível pedir pelo e-mail ewscompany16@gmail.com ou seguir a página sturtew.github.io/porto-prisma/excluir-conta.html, sem precisar do aplicativo.
 
 ## 9. Seus direitos
 
