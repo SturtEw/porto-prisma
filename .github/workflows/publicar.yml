@@ -64,4 +64,4 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           N=$(node -p "require('./dist/versao.json').nome")
-          gh release create "v$N" dist/porto-prisma.apk dist/porto-prisma.aab dist/index.html dist/versao.json $(ls dist/emulador.png 2>/dev/null) --title "Porto Prisma $N" --notes "$(git log -1 --pretty=%B)" --target "$GITHUB_SHA"
+          gh release create "v$N" dist/porto-prisma.apk dist/porto-prisma.aab dist/index.html dist/versao.json $(ls dist/emulador*.png 2>/dev/null) --title "Porto Prisma $N" --notes "$(git log -1 --pretty=%B)" --target "$GITHUB_SHA"
