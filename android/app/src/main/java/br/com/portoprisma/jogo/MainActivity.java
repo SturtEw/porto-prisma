@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.util.Log;
+import android.view.DisplayCutout;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -13,6 +16,19 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.ClearCredentialException;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -23,17 +39,22 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.List;
 import org.json.JSONObject;
 
 /**
  * Mostra o jogo em um WebView e o mantém atualizado pelo GitHub Releases.
  * O jogo inteiro é um HTML: a versão nova é baixada, conferida por SHA-256 e usada sem reinstalar o app.
+ * Instalado pelo Google Play, o app só se atualiza pelo Google Play, como a política da loja exige.
  * Se uma versão baixada não terminar de abrir, a abertura seguinte volta para a que veio no APK.
  */
 public class MainActivity extends Activity {
     // Endereço reservado pelo Android para conteúdo local. Mantém o progresso salvo entre versões.
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
-    private static final String RELEASE = "https://github.com/" + BuildInfo.REPO + "/releases/latest/download/";
+    private static final String RELEASE = "https://github.com/" + BuildConfig.REPO + "/releases/latest/download/";
+    // Únicos endereços que o jogo pode acessar: login e progresso na nuvem.
+    private static final List<String> NUVEM = Arrays.asList("identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com");
     private WebView web;
     private SharedPreferences prefs;
     private File ota;
@@ -56,17 +77,32 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "PPNative");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                if ("https".equals(r.getUrl().getScheme()) && NUVEM.contains(r.getUrl().getHost())) return null;
                 if (r.getUrl().toString().equals(ORIGIN + "index.html")) {
                     try { return new WebResourceResponse("text/html", "utf-8", game()); } catch (IOException e) { /* cai no bloqueio abaixo */ }
                 }
                 return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
             }
-            // Sem @Override: o método existe desde o Android 7, e o SDK de compilação é o 6.
-            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
-        setContentView(web);
+        // O jogo ocupa a tela toda, menos o recorte da câmera.
+        FrameLayout tela = new FrameLayout(this);
+        tela.setBackgroundColor(0xFF17A9C4);
+        tela.addView(web);
+        if (android.os.Build.VERSION.SDK_INT >= 28) tela.setOnApplyWindowInsetsListener((v, in) -> {
+            DisplayCutout c = in.getDisplayCutout();
+            if (c == null) v.setPadding(0, 0, 0, 0);
+            else v.setPadding(c.getSafeInsetLeft(), c.getSafeInsetTop(), c.getSafeInsetRight(), c.getSafeInsetBottom());
+            return in;
+        });
+        setContentView(tela);
         web.loadUrl(ORIGIN + "index.html");
-        checkUpdate();
+        if (!fromPlay()) checkUpdate();
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean fromPlay() {
+        try { return "com.android.vending".equals(getPackageManager().getInstallerPackageName(getPackageName())); } catch (RuntimeException e) { return false; }
     }
 
     /** Descarta a versão baixada quando ela falhou na última abertura ou quando o APK já traz uma mais nova. */
@@ -74,7 +110,7 @@ public class MainActivity extends Activity {
         int v = prefs.getInt("web", 0);
         if (v == 0) return;
         if (prefs.getBoolean("teste", false)) { prefs.edit().putInt("ruim", v).putInt("web", 0).putBoolean("teste", false).commit(); ota.delete(); return; }
-        if (v <= BuildInfo.VERSION || !ota.exists()) { prefs.edit().putInt("web", 0).commit(); ota.delete(); return; }
+        if (v <= BuildConfig.VERSION || !ota.exists()) { prefs.edit().putInt("web", 0).commit(); ota.delete(); return; }
         prefs.edit().putBoolean("teste", true).commit();
     }
 
@@ -87,8 +123,8 @@ public class MainActivity extends Activity {
             try {
                 JSONObject j = new JSONObject(new String(fetch(RELEASE + "versao.json", 65536), "UTF-8"));
                 final int v = j.getInt("versao");
-                if (j.getInt("apkMinimo") > BuildInfo.VERSION) { tell("apk", v); return; }
-                if (v <= Math.max(BuildInfo.VERSION, prefs.getInt("web", 0)) || v == prefs.getInt("ruim", 0)) return;
+                if (j.getInt("apkMinimo") > BuildConfig.VERSION) { tell("apk", v); return; }
+                if (v <= Math.max(BuildConfig.VERSION, prefs.getInt("web", 0)) || v == prefs.getInt("ruim", 0)) return;
                 byte[] html = fetch(RELEASE + "index.html", 20 * 1024 * 1024);
                 StringBuilder hex = new StringBuilder();
                 for (byte b : MessageDigest.getInstance("SHA-256").digest(html)) hex.append(String.format("%02x", b));
@@ -122,13 +158,47 @@ public class MainActivity extends Activity {
         } });
     }
 
+    private void answer(String token, String erro) {
+        web.evaluateJavascript("window.onLogin&&onLogin(" + (token == null ? "null" : JSONObject.quote(token)) + ",'" + erro + "')", null);
+    }
+    private java.util.concurrent.Executor getMainExecutorCompat() { return r -> runOnUiThread(r); }
+
     private class Bridge {
         @JavascriptInterface public void ready() {
             prefs.edit().putBoolean("teste", false).commit();
+            Log.i("PortoPrisma", "jogo pronto");
             runOnUiThread(new Runnable() { @Override public void run() { pageReady = true; if (pending != null) { web.evaluateJavascript(pending, null); pending = null; } } });
         }
         @JavascriptInterface public void reload() {
             runOnUiThread(new Runnable() { @Override public void run() { pageReady = false; prefs.edit().putBoolean("teste", true).commit(); web.clearCache(true); web.loadUrl(ORIGIN + "index.html"); } });
+        }
+        /** Abre a escolha de conta do Google e devolve o token ao jogo em onLogin(token, erro). */
+        @JavascriptInterface public void login(final String clientId, final String nonce) {
+            runOnUiThread(() -> {
+                try {
+                    GetCredentialRequest req = new GetCredentialRequest.Builder()
+                        .addCredentialOption(new GetSignInWithGoogleOption.Builder(clientId).setNonce(nonce).build()).build();
+                    CredentialManager.create(MainActivity.this).getCredentialAsync(MainActivity.this, req, new CancellationSignal(), getMainExecutorCompat(),
+                        new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                            @Override public void onResult(GetCredentialResponse res) {
+                                Credential c = res.getCredential();
+                                if (GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) answer(GoogleIdTokenCredential.createFrom(c.getData()).getIdToken(), "");
+                                else answer(null, "falha");
+                            }
+                            @Override public void onError(GetCredentialException e) {
+                                Log.w("PortoPrisma", "login: " + e.getType());
+                                answer(null, e instanceof GetCredentialCancellationException ? "cancelado" : e instanceof NoCredentialException ? "sem-conta" : "falha");
+                            }
+                        });
+                } catch (RuntimeException e) { Log.w("PortoPrisma", "login", e); answer(null, "falha"); }
+            });
+        }
+        @JavascriptInterface public void logout() {
+            runOnUiThread(() -> CredentialManager.create(MainActivity.this).clearCredentialStateAsync(new ClearCredentialStateRequest(), new CancellationSignal(), getMainExecutorCompat(),
+                new CredentialManagerCallback<Void, ClearCredentialException>() {
+                    @Override public void onResult(Void v) { }
+                    @Override public void onError(ClearCredentialException e) { }
+                }));
         }
         @JavascriptInterface public void download() {
             runOnUiThread(new Runnable() { @Override public void run() {

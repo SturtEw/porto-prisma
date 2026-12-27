@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' version '8.12.0' }
+
+// O CI define VERSAO (quantidade de commits), NOME, REPO, CHAVE e CHAVE_SENHA.
+def env = { k, d -> System.getenv(k) ?: d }
+
+android {
+    namespace 'br.com.portoprisma.jogo'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'br.com.portoprisma.jogo'
+        minSdk 24
+        targetSdk 36
+        versionCode env('VERSAO', '1') as int
+        versionName env('NOME', 'local')
+        buildConfigField 'int', 'VERSION', env('VERSAO', '1')
+        buildConfigField 'String', 'REPO', "\"${env('REPO', 'SturtEw/porto-prisma')}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (System.getenv('CHAVE')) {
+                storeFile file(System.getenv('CHAVE'))
+                storePassword System.getenv('CHAVE_SENHA')
+                keyAlias 'porto'
+                keyPassword System.getenv('CHAVE_SENHA')
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}

@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada conta só enxerga e altera o próprio progresso.
+    match /saves/{uid} {
+      function dono() { return request.auth != null && request.auth.uid == uid; }
+      function valido() {
+        return request.resource.data.keys().hasOnly(['dados', 'versao'])
+          && request.resource.data.dados is string && request.resource.data.dados.size() < 20000
+          && request.resource.data.versao is int;
+      }
+      allow get, delete: if dono();
+      allow create, update: if dono() && valido();
+    }
+  }
+}

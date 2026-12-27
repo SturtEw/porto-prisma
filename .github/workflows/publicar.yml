@@ -1,9 +1,10 @@
-# Cada push na main testa, compila, assina e publica uma versão. O app instalado baixa sozinho.
+# Cada push na main testa, compila, assina, abre o app em um emulador e publica uma versão.
+# O app instalado fora do Google Play baixa a versão nova sozinho.
 name: Publicar versão
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,11 +12,20 @@ concurrency: publicar
 jobs:
   apk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: Ferramentas Android
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends aapt apksigner zipalign dalvik-exchange libandroid-23-java
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Testar login e nuvem
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1.49.1
+          mkdir -p node_modules/playwright && echo 'module.exports=require("playwright-core")' > node_modules/playwright/index.js
+          node tools/montar-html.js 1
+          CHROME=$(which google-chrome) node tools/testar-nuvem.js
       - name: Compilar e assinar
         env:
           CHAVE_B64: ${{ secrets.CHAVE_B64 }}
@@ -26,8 +36,20 @@ jobs:
           echo "$CHAVE_B64" | base64 -d > "$RUNNER_TEMP/chave.jks"
           CHAVE="$RUNNER_TEMP/chave.jks" tools/compilar-apk.sh
           rm "$RUNNER_TEMP/chave.jks"
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: tools/testar-emulador.sh
       - name: Publicar release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           N=$(node -p "require('./dist/versao.json').nome")
-          gh release create "v$N" dist/porto-prisma.apk dist/index.html dist/versao.json --title "Porto Prisma $N" --notes "$(git log -1 --pretty=%B)" --target "$GITHUB_SHA"
+          gh release create "v$N" dist/porto-prisma.apk dist/porto-prisma.aab dist/index.html dist/versao.json dist/emulador.png --title "Porto Prisma $N" --notes "$(git log -1 --pretty=%B)" --target "$GITHUB_SHA"
