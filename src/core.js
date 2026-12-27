@@ -89,6 +89,8 @@ const Core = (() => {
     return { win: true, s, taps }; }
   const SK = [1, .95, .9, .8];
   function solvable(s, tries = 200, ms = 1e9, seed = 1) { const r = rng(seed), t0 = Date.now(); for (let i = 0; i < tries; i++) { if (play(s, SK[i % 4], r).win) return true; if (Date.now() - t0 > ms) break; } return false; }
-  return { CAP, create, clone, left, free, run, tap, moves, rescue, hook, newTide, play, solvable, rng, near };
+  // Primeiros toques de uma partida que o bot consegue vencer a partir daqui. null = nenhuma encontrada.
+  function guide(s, n = 3, ms = 600, seed = 1) { const r = rng(seed), t0 = Date.now(); for (let i = 0; i < 400; i++) { let q = s; const path = []; while (left(q)) { const m = moves(q); if (!m.length) break; let pick = null; if (r() > SK[i % 4]) pick = m[Math.floor(r() * m.length)]; else { let best = 1e9; for (const x of m) { let nx = 0; for (const j of free(x[1])) { const v = x[1].b[j], c = v[v.length - 1]; if (x[1].act.some(a => a && a.c === c)) nx++; } const v = x[1].tray.length - .3 * Math.min(4, nx) + .01 * r(); if (v < best) { best = v; pick = x; } } } path.push(pick[0]); q = pick[1]; } if (!left(q)) return path.slice(0, n); if (Date.now() - t0 > ms) break; } return null; }
+  return { CAP, guide, create, clone, left, free, run, tap, moves, rescue, hook, newTide, play, solvable, rng, near };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

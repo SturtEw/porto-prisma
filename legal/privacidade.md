@@ -1,6 +1,6 @@
 # Política de Privacidade do Porto Prisma
 
-Versão de 27 de dezembro de 2026.
+Versão 2, de 27 de dezembro de 2026.
 
 O responsável pelo tratamento dos dados (controlador) é Carlos Ew. Contato para assuntos de privacidade: ewscompany16@gmail.com.
 
@@ -13,22 +13,24 @@ O responsável pelo tratamento dos dados (controlador) é Carlos Ew. Contato par
 
 ## 2. Dados tratados e para quê
 
-- **Progresso do jogo:** fase, moedas, pérolas, vidas, ajudas, sequência de vitórias, peças da vila e datas de uso dos bônus diários. Serve para continuar de onde você parou. Fica no aparelho e, com conta, também na nuvem.
+- **Progresso do jogo:** fase, moedas, pérolas, vidas, ajudas, sequência de vitórias, peças da vila, skins e datas de uso dos bônus diários. Serve para continuar de onde você parou. Fica no aparelho e, com conta, também na nuvem.
 - **Preferências:** som, vibração e exibição. Ficam só no aparelho.
 - **Dados da conta Google (só se você entrar):** identificador da conta, nome, e-mail e foto de perfil, fornecidos pelo Google. Servem para reconhecer sua conta. O jogo mostra apenas o e-mail, e somente para você.
 - **Dados técnicos do login:** endereço IP e identificação do navegador ou sistema, tratados pelo Firebase Authentication para operar o login e protegê-lo contra abuso.
+- **Compras (só no aplicativo instalado pelo Google Play):** qual pacote de pérolas foi comprado e o código da compra gerado pelo Google Play. Servem para entregar as pérolas uma única vez. Esse código fica guardado junto com o progresso. O pagamento é tratado pelo Google; o jogo não recebe dados de cartão.
 - **Consulta de atualizações:** no aplicativo instalado fora do Google Play, o aparelho se conecta ao GitHub ao abrir. O GitHub recebe os dados normais de uma conexão, como o endereço IP. O jogo não envia ao GitHub seu progresso nem sua conta.
 
 O jogo não pede acesso a localização, contatos, câmera, microfone, fotos ou arquivos.
 
 ## 3. Bases legais
 
-- **Execução do serviço que você pediu (art. 7º, V, da LGPD, Lei nº 13.709/2018):** login, salvamento na nuvem e atualizações.
+- **Execução do serviço que você pediu (art. 7º, V, da LGPD, Lei nº 13.709/2018):** login, salvamento na nuvem, compras e atualizações.
 - **Consentimento de um dos pais ou do responsável legal (art. 14, § 1º):** dados de crianças. Sem essa autorização, a conta não deve ser ativada.
 
 ## 4. Com quem os dados são compartilhados
 
 - **Google (Firebase Authentication e Cloud Firestore):** guarda a conta e o progresso e os trata em nome do responsável pelo jogo.
+- **Google Play:** processa as compras, quando existirem.
 - **GitHub:** hospeda as versões do aplicativo e estas páginas.
 
 Os dados não são vendidos nem usados para publicidade. Também podem ser entregues a autoridades quando a lei obrigar.

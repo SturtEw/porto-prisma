@@ -1,6 +1,6 @@
 # Termos de uso e responsabilidade
 
-Versão de 27 de dezembro de 2026.
+Versão 2, de 27 de dezembro de 2026.
 
 Estes termos valem entre você e Carlos Ew, responsável pelo jogo Porto Prisma. Contato: ewscompany16@gmail.com.
 
@@ -18,11 +18,16 @@ Menores de 18 anos devem usar o jogo com o conhecimento e a orientação dos pai
 
 ## 4. Moedas, pérolas e itens
 
-Moedas, pérolas, vidas, ajudas e peças da vila existem só dentro do jogo. Não têm valor em dinheiro, não podem ser trocadas por dinheiro nem transferidas para outra pessoa.
+Moedas, pérolas, vidas, vantagens, peças da vila e skins (visuais de construções e barcos) existem só dentro do jogo. Não têm valor em dinheiro, não podem ser trocadas por dinheiro nem transferidas para outra pessoa. Skins mudam apenas a aparência. Antes de gastar pérolas, o jogo mostra o preço e o que você recebe; não há prêmio aleatório.
 
 ## 5. Anúncios e compras
 
-Nesta versão, anúncios e compras são simulados. O jogo não exibe publicidade de terceiros, não pede dados de pagamento e não cobra nada. Se isso mudar, estes termos e a Política de Privacidade serão atualizados antes.
+- Os anúncios desta versão são simulados. O jogo não exibe publicidade de terceiros.
+- Pérolas podem ser ganhas jogando. A compra de pérolas com dinheiro só existe no aplicativo instalado pelo Google Play, quando a loja a oferecer. Nas outras versões, os botões de compra ficam desativados e nada é cobrado.
+- O preço final é o que o Google Play mostra antes de você confirmar. O pagamento é feito pelo Google Play, e o jogo não recebe os dados do seu cartão.
+- Menores de 18 anos só podem comprar com autorização de um dos pais ou responsável.
+- **Você pode desistir da compra em até 7 dias, como prevê o art. 49 do Código de Defesa do Consumidor.** Peça o reembolso pelo Google Play ou pelo e-mail ewscompany16@gmail.com.
+- Se uma compra for cobrada e as pérolas não chegarem, abra o jogo com internet para nova tentativa de entrega ou escreva para o e-mail de contato.
 
 ## 6. Salvamento do progresso
 

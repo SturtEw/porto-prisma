@@ -25,6 +25,10 @@ O número da versão é a quantidade de commits. Ao mudar algo em `android/` que
 
 A política do Google Play só permite atualizar pelo próprio Google Play. O app detecta quando foi instalado por lá e desliga a atualização pelo GitHub. Cada release traz também o `porto-prisma.aab`, formato pedido pelo Play Console. Se o Google Play assinar o app, cadastre no Firebase também a digital SHA-1 da chave do Google Play, ou o login falhará.
 
+### Venda de pérolas
+
+O código usa o Google Play Billing e só liga no app instalado pelo Google Play. No Play Console, crie dois produtos únicos ativos, com estes IDs exatos: `perolas_300` (sugestão R$ 1,99) e `perolas_900` (sugestão R$ 4,99). O jogo mostra o preço cadastrado lá.
+
 ## Chave de assinatura
 
 O Android só aceita atualização assinada com a mesma chave. Ela fica nos segredos `CHAVE_B64` e `CHAVE_SENHA` do GitHub Actions e nunca no código. Guarde uma cópia: sem ela, quem já instalou teria de desinstalar para atualizar.
@@ -36,6 +40,7 @@ O Android só aceita atualização assinada com a mesma chave. Ela fica nos segr
 | `src/core.js` | Regras, gerador de fases e bot, sem tela |
 | `src/levels.js` | As 60 fases calibradas |
 | `src/game.js`, `src/page.html` | Tela, som, vila e economia |
+| `src/natal.js` | Skins de Natal das construções |
 | `src/nuvem.js` | Login Google e progresso na nuvem (Firebase por REST) |
 | `legal/` | Termos, privacidade e exclusão de conta; geram as páginas de `docs/` e os textos do jogo |
 | `firebase/firestore.rules` | Regras do banco |

@@ -27,6 +27,16 @@ import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingClientStateListener;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.ConsumeParams;
+import com.android.billingclient.api.PendingPurchasesParams;
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.Purchase;
+import com.android.billingclient.api.QueryProductDetailsParams;
+import com.android.billingclient.api.QueryPurchasesParams;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.io.ByteArrayInputStream;
@@ -39,8 +49,11 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONObject;
 
 /**
@@ -163,7 +176,67 @@ public class MainActivity extends Activity {
     }
     private java.util.concurrent.Executor getMainExecutorCompat() { return r -> runOnUiThread(r); }
 
+    // Compra de pérolas pelo Google Play. Só liga quando o app foi instalado por ele.
+    private BillingClient loja;
+    private final Map<String, ProductDetails> produtos = new HashMap<>();
+
+    private void avisaCompra(String sku, String token, String estado) {
+        runOnUiThread(() -> web.evaluateJavascript("window.onCompra&&onCompra(" + JSONObject.quote(sku) + "," + JSONObject.quote(token) + ",'" + estado + "')", null));
+    }
+    private void entrega(Purchase p) {
+        String sku = p.getProducts().isEmpty() ? "" : p.getProducts().get(0);
+        if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) avisaCompra(sku, p.getPurchaseToken(), "ok");
+        else if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) avisaCompra(sku, "", "pendente");
+    }
+    /** Entrega compras pagas que ainda não foram consumidas, por exemplo depois de uma queda de internet. */
+    private void buscaCompras() {
+        if (loja == null || !loja.isReady()) return;
+        loja.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(), (r, lista) -> {
+            for (Purchase p : lista) if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) entrega(p);
+        });
+    }
+    private void abreLoja(final String[] ids) {
+        if (loja != null || !fromPlay()) return;
+        loja = BillingClient.newBuilder(this).setListener((r, lista) -> {
+            if (r.getResponseCode() == BillingClient.BillingResponseCode.OK && lista != null) for (Purchase p : lista) entrega(p);
+            else avisaCompra("", "", r.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED ? "cancelado" : "falha");
+        }).enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).enableAutoServiceReconnection().build();
+        loja.startConnection(new BillingClientStateListener() {
+            @Override public void onBillingServiceDisconnected() { }
+            @Override public void onBillingSetupFinished(BillingResult r) {
+                if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) return;
+                List<QueryProductDetailsParams.Product> lista = new ArrayList<>();
+                for (String id : ids) lista.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
+                loja.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(lista).build(), (r2, res) -> {
+                    JSONObject precos = new JSONObject();
+                    for (ProductDetails d : res.getProductDetailsList()) {
+                        ProductDetails.OneTimePurchaseOfferDetails o = d.getOneTimePurchaseOfferDetails();
+                        if (o == null) continue;
+                        produtos.put(d.getProductId(), d);
+                        try { precos.put(d.getProductId(), o.getFormattedPrice()); } catch (org.json.JSONException e) { /* chave sempre válida */ }
+                    }
+                    runOnUiThread(() -> web.evaluateJavascript("window.onPrecos&&onPrecos(" + precos + ")", null));
+                    buscaCompras();
+                });
+            }
+        });
+    }
+
     private class Bridge {
+        @JavascriptInterface public boolean play() { return fromPlay(); }
+        @JavascriptInterface public void produtos(String ids) { runOnUiThread(() -> abreLoja(ids.split(","))); }
+        @JavascriptInterface public void comprar(String sku) {
+            runOnUiThread(() -> {
+                ProductDetails d = produtos.get(sku);
+                if (loja == null || d == null) { avisaCompra(sku, "", "falha"); return; }
+                loja.launchBillingFlow(MainActivity.this, BillingFlowParams.newBuilder().setProductDetailsParamsList(
+                    Arrays.asList(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build())).build());
+            });
+        }
+        /** O jogo chama depois de salvar as pérolas: libera o pacote para ser comprado de novo. */
+        @JavascriptInterface public void consumir(String token) {
+            runOnUiThread(() -> { if (loja != null) loja.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(), (r, t) -> { }); });
+        }
         @JavascriptInterface public void ready() {
             prefs.edit().putBoolean("teste", false).commit();
             Log.i("PortoPrisma", "jogo pronto");
@@ -215,6 +288,6 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.onBack?onBack():false", new ValueCallback<String>() { @Override public void onReceiveValue(String r) { if (!"true".equals(r)) finish(); } });
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); buscaCompras(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }
