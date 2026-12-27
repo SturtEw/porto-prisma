@@ -32,5 +32,7 @@ const NATAL = (() => {
     () => pinheiro(68, 420, .8) + presente(44, 422, 18, '#f0452f', '#ffc526') + pinheiro(290, 460, .82) + presente(318, 462, 20, '#2f8cf0') + pinheiro(350, 458, .62),
     b => b + [[58, 398, 1.15], [372, 436, 1]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})">${[0, 1, 2, 3].map(i => `<path d="M-6 ${-8 - i * 16}q7 4 14-4" fill="none" stroke-width="2"/><circle class="${i % 2 ? 'la' : 'lb'}" cx="${i % 2 ? -3 : 5}" cy="${-9 - i * 16}" r="4" fill="${BULBO[i]}" stroke-width="1.800"/>`).join('')}<circle cx="-24" cy="-66" r="5" fill="#f0452f" stroke-width="2"/><circle cx="26" cy="-66" r="5" fill="#ffc526" stroke-width="2"/>${gorro(0, -86, .8, -6)}</g>`).join('')];
   const floco = Array.from({ length: 22 }, (_, i) => `<circle class="flo" cx="${(i * 83) % 420 - 10}" cy="-12" r="${2 + i % 3}" fill="#fff" stroke="none" style="animation-duration:${6 + i % 5 * 1.3}s;animation-delay:-${(i * 1.7 % 9).toFixed(1)}s"/>`).join('');
-  return { itens, floco };
+  // Personagens: gorro no sol; gorro e luvas no caranguejo.
+  const sol = gorro(322, 164, 1.55, -9), luva = f => `<g transform="translate(${-30 * f} -18) scale(${f} 1)" stroke-width="2.600"><path d="M-8 3q-6-16 3-20 11-3 13 8 6-4 8 1 1 7-8 12z" fill="#2f9e4c"/><path d="M6-3q-1-5 3-7" fill="none" stroke-width="2"/><path d="M-3-11q1-3 4-4" fill="none" stroke="#fff" stroke-width="2.200"/><rect x="-10" y="1" width="20" height="8" rx="4" fill="#fff"/></g>`, touca = gorro(-1, -29, .66, -8);
+  return { itens, floco, sol, luva, touca };
 })();
