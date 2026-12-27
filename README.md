@@ -41,6 +41,7 @@ O Android só aceita atualização assinada com a mesma chave. Ela fica nos segr
 | `src/levels.js` | As 60 fases calibradas |
 | `src/game.js`, `src/page.html` | Tela, som, vila e economia |
 | `src/natal.js` | Skins de Natal das construções |
+| `src/neve.js` | Paisagem "Montanha de neve" |
 | `src/nuvem.js` | Login Google e progresso na nuvem (Firebase por REST) |
 | `legal/` | Termos, privacidade e exclusão de conta; geram as páginas de `docs/` e os textos do jogo |
 | `firebase/firestore.rules` | Regras do banco |

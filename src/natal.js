@@ -17,7 +17,7 @@ const NATAL = (() => {
     b => b + [64, 226].map(x => `<path d="M${x} 454v-60" stroke="#fff" stroke-width="5"/><path d="M${x} 454v-60" stroke="#f0452f" stroke-width="5" stroke-dasharray="7 8" stroke-linecap="butt"/>${neve(x - 13, x + 14, 372, 5)}${laco(x, 398, .8)}`).join(''),
     b => b + casa(258, 418, 104, 74),
     b => b + luzes(110, 506, 190, 506, 5, 7) + gorro(148, 442, .62, -6) + `<path d="M166 462v18M157 471h18M160 465l12 12M172 465l-12 12" stroke="#35bfe0" stroke-width="2.600"/>` + presente(134, 501, 17, '#f0452f', '#ffc526'),
-    () => pinheiro(225, 424, .82) + presente(252, 426, 17, '#f0452f', '#ffc526') + pinheiro(346, 446, .8) + presente(320, 448, 17, '#8b5cf0', '#fff'),
+    () => pinheiro(178, 424, .78) + presente(208, 427, 14, '#f0452f', '#ffc526') + pinheiro(346, 446, .8) + presente(320, 448, 17, '#8b5cf0', '#fff'),
     b => b + casa(24, 410, 112, 86),
     b => b + banca(150, 436, '#f0452f'),
     b => b + banca(262, 450, '#2f8cf0'),

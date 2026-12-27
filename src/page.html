@@ -34,6 +34,11 @@ button:focus-visible{outline:3px solid #12304a;outline-offset:2px}
 .carta{flex:none;width:136px;margin:0 6px;background:#fff;border:var(--b);border-radius:var(--w2);box-shadow:0 4px 0 var(--ol);padding:8px;display:grid;gap:6px;justify-items:center;align-content:space-between;text-align:center;font-weight:800;font-size:14px;line-height:1.15}.carta.larga{width:168px}.carta .foto.ic svg{width:62px;height:62px}.carta p{margin:0;font-weight:700;font-size:13px;min-height:50px}.carta.sel{background:#fff0bd}
 .carta .foto{width:100%;height:86px;min-height:0;border-radius:12px;background:#cdeffb;overflow:hidden;display:grid;place-items:center}.carta .foto svg,.carta .foto canvas{width:100%;height:86px}.carta.presa .foto svg{opacity:.35}
 .carta .ac{width:100%;border:var(--b);border-radius:14px;background:var(--sun);font:400 16px "Lilita One",sans-serif;display:flex;align-items:center;justify-content:center;min-height:42px}.carta .ac svg{width:22px;height:22px;margin-left:5px}.carta .ac.on{background:#43c463}.carta .ac.of{background:#e8e2d2}.carta .ac[disabled]{background:#e8e2d2;border-style:dashed;font-size:13px}
+.cab{transform:translate(51px,-80px);animation:sobe 15s linear infinite}.cab.desce{animation-direction:reverse}@keyframes sobe{from{transform:translate(0,0)}to{transform:translate(102px,-160px)}}
+.bolx{animation:bolx 1.1s linear infinite alternate}@keyframes bolx{to{transform:translateX(var(--d))}}.boly{animation:boly .55s ease-out infinite alternate}@keyframes boly{to{transform:translateY(-22px)}}
+.arre{transform-origin:10px -20px;animation:arre 2.2s ease-in-out infinite}.arre.b{animation-delay:-1.1s}@keyframes arre{0%,100%{transform:rotate(18deg)}12%{transform:rotate(24deg)}50%{transform:rotate(-50deg)}85%{transform:rotate(-60deg)}}
+.acena{transform-origin:10px -20px;animation:pin .5s ease-in-out infinite alternate}
+.treno{animation:desliza 5s ease-in infinite}@keyframes desliza{0%{transform:translate(0,0);opacity:0}6%{opacity:1}35%{transform:translate(26px,44px)}60%{transform:translate(34px,76px)}100%{transform:translate(82px,146px)}}
 .la{animation:pisca 1.1s steps(1) infinite}.lb{animation:pisca 1.1s steps(1) -.55s infinite}@keyframes pisca{0%{opacity:1}50%{opacity:.45}}
 .flo{animation:flo 8s linear infinite}@keyframes flo{to{transform:translate(24px,690px)}}
 @supports not (inset:0){.chip>*+*{margin-left:7px}#hud>*+*,#home .top>*+*,#bst>*+*{margin-left:10px}}
@@ -101,6 +106,7 @@ button:focus-visible{outline:3px solid #12304a;outline-offset:2px}
 /*LEGAL*/
 /*NUVEM*/
 /*NATAL*/
+/*NEVE*/
 /*GAME*/
 </script>
 </body>
