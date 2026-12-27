@@ -8,16 +8,18 @@ const NEVE = (() => {
   const cabine = (x, cor, cl, at) => `<g class="cab ${cl}" style="animation-delay:-${at}s"><g transform="translate(${x} 0)"><path d="M58 296v9" fill="none" stroke-width="2.500"/><path d="M48 305h20l2 15q-12 4-24 0z" fill="${cor}"/><path d="M50.500 308h6v7h-7zM59.500 308h6l1 7h-7z" fill="#d6f5ff" stroke-width="1.800"/></g></g>`;
   const torre = (x, y) => `<path d="M${x} ${y}v-${30}M${x - 8} ${y - 28}h30" fill="none" stroke-width="7"/><path d="M${x} ${y}v-${30}M${x - 8} ${y - 28}h30" fill="none" stroke="#9aa9cc" stroke-width="2.500"/>`;
   const lugar = [[91, 409, 40, .66], [178, 308, 74, .66], [120, 404, 54, .78]];
-  // Fica atrás do mar: serra, pista, teleférico e morros nevados.
-  const longe = `<path d="M-700 330L-560 236l90 60 130-92 120 96 110-70 90 62L120 210l120 90 90-74 70 50 110-80 120 90 110-64 160 110z" fill="#bfe0f5" stroke="#8fbfe0"/>
-<path d="M-20 340L46 268l18 2 44-68 16 2 48-76 40 52 14-2 46 56 18 0 90 106z" fill="#f3faff"/><path d="M172 128l40 52 14-2 46 56 18 0 90 106H232l-26-52 14-34-30-34 8-34z" fill="#cde4f6" stroke="none"/>
+  const pico = `<path d="M-20 340L46 268l18 2 44-68 16 2 48-76 40 52 14-2 46 56 18 0 90 106z" fill="#f3faff"/><path d="M172 128l40 52 14-2 46 56 18 0 90 106H232l-26-52 14-34-30-34 8-34z" fill="#cde4f6" stroke="none"/>
 <g fill="#8fa6cc" stroke="none"><path d="M112 214l12-14 8 12-10 14zM84 262l12-10 5 13-10 8zM136 254l9-12 9 10-7 14zM238 214l12 6 6 14-13-4zM272 262l13 3 5 13-12-3zM176 238l9-8 6 11-8 9z"/></g><path d="M-20 340L46 268l18 2 44-68 16 2 48-76 40 52 14-2 46 56 18 0 90 106" fill="none"/>
 <path d="M192 170q34 38 26 62t50 78" fill="none" stroke="#fff" stroke-width="13"/><g class="treno"><g transform="translate(192 172) rotate(38)"><path d="M-15 2h27q7 0 7-7" fill="none" stroke-width="6"/><path d="M-15 2h27q7 0 7-7" fill="none" stroke="#f0452f" stroke-width="2.500"/>${boneco(-1, 0, .5, 1, '#43c463', '', false)}</g></g>
 ${torre(82, 296)}${torre(116, 243)}<path d="M58 296L160 136M78 300L180 140" fill="none" stroke-width="2"/>
 ${cabine(0, '#f0452f', '', 1)}${cabine(0, '#ffc526', '', 6)}${cabine(0, '#43c463', '', 11)}${cabine(20, '#2f8cf0', 'desce', 3)}${cabine(20, '#ff78b4', 'desce', 10)}
-<path d="M148 152v-20l22-13 22 13v20q-22 6-44 0z" fill="#e2574a"/><path d="M142 134l28-19 28 19" fill="none" stroke-width="8"/><path d="M143 133l27-18 27 18" fill="none" stroke="#fff" stroke-width="4"/><path d="M156 152v-13h28v13z" fill="#5b2b33"/><path d="M170 114v-17" fill="none"/><path d="M170 97q8-4 16 1v9q-8-5-16-1z" fill="#ffc526"/>
+<path d="M148 152v-20l22-13 22 13v20q-22 6-44 0z" fill="#e2574a"/><path d="M142 134l28-19 28 19" fill="none" stroke-width="8"/><path d="M143 133l27-18 27 18" fill="none" stroke="#fff" stroke-width="4"/><path d="M156 152v-13h28v13z" fill="#5b2b33"/><path d="M170 114v-17" fill="none"/><path d="M170 97q8-4 16 1v9q-8-5-16-1z" fill="#ffc526"/>`;
+  const estacao = `<path d="M36 322v-26h64v26z" fill="#e2574a"/><path d="M28 298l10-14h60l10 14z" fill="#fff"/><path d="M46 322v-17h44v17z" fill="#5b2b33"/>`;
+  // Fica atrás do mar: serra, pista, teleférico e morros nevados.
+  const longe = dx => `<path d="M-700 330L-560 236l90 60 130-92 120 96 110-70 90 62L120 210l120 90 90-74 70 50 110-80 120 90 110-64 160 110z" fill="#bfe0f5" stroke="#8fbfe0"/>
+<g transform="translate(${dx} 0)">${pico}</g>
 <path d="M-600 330q120-96 300-30 200-60 380-8 150-36 290-4 200-60 380 0l300 30v80h-1650z" fill="#fff"/><path d="M96 312q60-16 120 0M250 322q50-14 96 0M-10 316q24-8 44 0" fill="none" stroke="#b9d9ee"/>
-<path d="M36 322v-26h64v26z" fill="#e2574a"/><path d="M28 298l10-14h60l10 14z" fill="#fff"/><path d="M46 322v-17h44v17z" fill="#5b2b33"/>${pinho(18, 318, .8)}${pinho(126, 318, .7)}${pinho(290, 310, .8)}${pinho(312, 318, 1)}${pinho(376, 316, .85)}${boneco(152, 326, .5, -1, '#8b5cf0', 'acena', true)}`;
+${pinho(18, 318, .8)}${pinho(290, 310, .8)}${pinho(312, 318, 1)}${pinho(376, 316, .85)}<g transform="translate(${dx} 0)">${estacao}${pinho(126, 318, .7)}${boneco(152, 326, .5, -1, '#8b5cf0', 'acena', true)}</g>`;
   const morro = `<path d="M-6 446Q6 352 128 356q60-34 148-8 128-6 134 92l14 40H-20z" fill="#eef8ff"/><path d="M34 388q12-9 24 0M206 372q12-9 24 0M296 370q12-9 24 0M100 372q8-7 16 0" fill="none" stroke="#a9cfe8"/>`;
-  return { longe, perto: k => morro + dupla(...lugar[k]) };
+  return { pico, estacao, pinho, dupla, longe, perto: k => morro + dupla(...lugar[k]) };
 })();

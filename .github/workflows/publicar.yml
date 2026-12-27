@@ -27,6 +27,7 @@ jobs:
           node tools/montar-html.js 1
           CHROME=$(which google-chrome) node tools/testar-nuvem.js
           CHROME=$(which google-chrome) node tools/testar-loja.js
+          CHROME=$(which google-chrome) node tools/testar-mapa.js
       - name: Conferir o Firebase
         run: node tools/testar-firebase.js
       - name: Compilar e assinar

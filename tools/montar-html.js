@@ -20,5 +20,6 @@ h = put(h, 'LEVELS', r('src/levels.js')); h = put(h, 'LEGAL', 'const LEGAL = ' +
 h = put(h, 'NUVEM', 'const NUVEM_CONFIG = ' + r('config/nuvem.json').trim() + ';\n' + r('src/nuvem.js'));
 h = put(h, 'NATAL', r('src/natal.js'));
 h = put(h, 'NEVE', r('src/neve.js'));
+h = put(h, 'MAPA', r('src/mapa.js'));
 h = put(h, 'GAME', r('src/game.js'));
 fs.mkdirSync('dist', { recursive: true }); fs.writeFileSync('dist/index.html', h); console.log('dist/index.html', h.length);
