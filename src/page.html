@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Porto Prisma</title>
-<meta name="claude:search" content="Porto Prisma é um puzzle de organizar cores para celular, em português. Toque em pilhas de caixas para enviar cada cor ao barco certo sem lotar as cinco vagas do cais. Tem 60 fases, boosters, sequência de vitórias e uma vila portuária para restaurar. Visual de porto de brinquedo ensolarado. Também: color sort, block jam, sorting puzzle, protótipo hybrid-casual.">
+<meta name="claude:search" content="Porto Prisma é um puzzle de organizar cores para celular, em português. Toque em pilhas de caixas para enviar cada cor ao barco certo sem lotar as cinco vagas do cais. Tem 60 fases, boosters, sequência de vitórias e uma vila portuária para restaurar. Visual de desenho animado, com contornos grossos e barcos com rosto. Também: color sort, block jam, sorting puzzle, protótipo hybrid-casual.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 /*FONTS*/
-:root{color-scheme:light;--ink:#12304a;--sea:#17a9c4;--paper:#fff8e6;--red:#f0452f;--sun:#ffc526;--line:#d9c79a}
+:root{color-scheme:light;--ink:#12304a;--sea:#17a9c4;--paper:#fff8e6;--red:#f0452f;--sun:#ffc526;--line:#d9c79a;--ol:#1d2142;--b:3px solid var(--ol);--w1:20px 26px 18px 28px/26px 18px 28px 20px;--w2:26px 18px 28px 20px/18px 26px 20px 24px;--txt:2px 0 var(--ol),-2px 0 var(--ol),0 2px var(--ol),0 -2px var(--ol),1.5px 1.5px var(--ol),-1.5px 1.5px var(--ol),1.5px -1.5px var(--ol),-1.5px -1.5px var(--ol),0 4px var(--ol)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -16,47 +16,52 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 button:focus-visible{outline:3px solid #12304a;outline-offset:2px}
 [hidden]{display:none!important}.scr{position:absolute;top:0;right:0;bottom:0;left:0}.scr[hidden]{display:none}
 .col{width:min(100%,520px);margin:auto}
-.chip{display:flex;align-items:center;gap:7px;background:var(--paper);border-radius:22px;height:44px;padding:0 14px 0 8px;font-size:18px;box-shadow:0 3px 0 #0d6f8a}
+.chip{display:flex;align-items:center;gap:7px;background:var(--paper);border:var(--b);border-radius:var(--w1);height:46px;padding:0 13px 0 7px;font-size:18px;box-shadow:0 4px 0 var(--ol)}
+.chip:nth-child(even){border-radius:var(--w2)}
 .chip svg{width:26px;height:26px;flex:none}
-.big{display:block;width:100%;border-radius:18px;padding:13px 16px;font-size:21px;background:var(--red);color:#fff;box-shadow:0 5px 0 #a82515}
-.big:active{transform:translateY(4px);box-shadow:0 1px 0 #a82515}
-.big.y{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #c78c00}.big.w{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line)}
-.big small{display:block;font:700 14px/1.3 Nunito,sans-serif}.big[disabled]{opacity:.5}
+.big{display:block;position:relative;width:100%;border:var(--b);border-radius:var(--w1);padding:12px 16px;font-size:22px;background:var(--red);color:#fff;text-shadow:var(--txt);box-shadow:0 6px 0 var(--ol)}
+.big::before{content:"";position:absolute;left:12px;top:5px;width:34%;height:6px;border-radius:6px;background:#ffffff8c;pointer-events:none}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ol)}
+.big.y{background:var(--sun)}.big.w{background:#fff;color:var(--ink);text-shadow:none;border-radius:var(--w2)}.big.y,.big.y small{color:var(--ink);text-shadow:none}
+.big small{display:block;font:800 14px/1.3 Nunito,sans-serif;text-shadow:none}.big[disabled]{opacity:.5}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @supports not (inset:0){.chip>*+*{margin-left:7px}#hud>*+*,#home .top>*+*,#bst>*+*{margin-left:10px}}
 </style>
 </head>
 <body>
 <style>
-#home{background:#8fdcf0}#scene{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+#home{background:#6fd3f2}#scene{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 #home .top{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;padding:12px;justify-content:space-between}
 #home .bot{position:absolute;left:0;right:0;bottom:0;padding:0 16px 20px;display:grid;gap:14px}
-#home h1{position:absolute;top:68px;left:0;right:0;text-align:center;margin:0;font-size:46px;color:#fff;text-shadow:0 3px 0 #12304a,0 0 2px #12304a}
-#area{background:var(--paper);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;box-shadow:0 5px 0 var(--line)}
-#area b{font-size:19px}#area .bar{grid-column:1/-1;height:10px;border-radius:5px;background:#eadbb2;overflow:hidden}#area .bar i{display:block;height:100%;background:#2ea64c;border-radius:5px}
-#area button{background:var(--sun);border-radius:14px;padding:0 16px;box-shadow:0 4px 0 #c78c00;font:400 17px "Lilita One",sans-serif}#area button[disabled]{background:#eadbb2;box-shadow:none}
+#home h1{position:absolute;top:66px;left:0;right:0;margin:0;text-align:center;pointer-events:none}#home h1 svg{width:min(94%,430px);height:auto;overflow:visible}
+.nuv{animation:nuv 14s ease-in-out infinite alternate}.nuv.b{animation-duration:19s;animation-direction:alternate-reverse}@keyframes nuv{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
+.sol{transform-origin:326px 190px;animation:sol 5s ease-in-out infinite alternate}@keyframes sol{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.car{animation:car 2.6s ease-in-out infinite alternate}@keyframes car{0%,30%{transform:translateX(0)}70%,100%{transform:translateX(-26px)}}.pin{transform-origin:0 0;animation:pin .5s ease-in-out infinite alternate}@keyframes pin{to{transform:rotate(-14deg)}}
+#area{background:var(--paper);border:var(--b);border-radius:var(--w2);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;box-shadow:0 6px 0 var(--ol)}
+#area b{font-size:19px}#area .bar{grid-column:1/-1;height:16px;border:var(--b);border-radius:9px;background:#fff;overflow:hidden}#area .bar i{display:block;height:100%;background:#43c463;border-right:3px solid var(--ol)}
+#area button{background:var(--sun);border:var(--b);border-radius:var(--w1);padding:0 14px;box-shadow:0 4px 0 var(--ol);font:400 17px "Lilita One",sans-serif}#area button[disabled]{background:#eadbb2;box-shadow:none;border-style:dashed}
 .ghost{opacity:.2}.pop{animation:pop .5s ease-out}@keyframes pop{0%{opacity:0}60%{opacity:1}}
 </style>
 <main id="home" class="scr">
   <svg id="scene" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vila portuária em restauração"></svg>
   <div class="col"><div class="top col" id="chips"></div></div>
-  <h1>Porto Prisma</h1>
+  <h1><svg viewBox="0 0 359 92" role="img" aria-label="Porto Prisma" font-family="Lilita One,sans-serif" font-size="58"><g fill="#1d2142" stroke="#1d2142" stroke-width="17" stroke-linejoin="round" transform="translate(0 5)"><text x="25" y="66" text-anchor="middle" transform="rotate(-7 25 45)">P</text><text x="58" y="57" text-anchor="middle" transform="rotate(5 58 45)">o</text><text x="86" y="66" text-anchor="middle" transform="rotate(-4 86 45)">r</text><text x="111" y="57" text-anchor="middle" transform="rotate(6 111 45)">t</text><text x="139" y="66" text-anchor="middle" transform="rotate(-5 139 45)">o</text><text x="187" y="66" text-anchor="middle" transform="rotate(5 187 45)">P</text><text x="216" y="57" text-anchor="middle" transform="rotate(-6 216 45)">r</text><text x="238" y="66" text-anchor="middle" transform="rotate(4 238 45)">i</text><text x="260" y="57" text-anchor="middle" transform="rotate(-5 260 45)">s</text><text x="296" y="66" text-anchor="middle" transform="rotate(6 296 45)">m</text><text x="336" y="57" text-anchor="middle" transform="rotate(-4 336 45)">a</text></g><g fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"><text x="25" y="66" text-anchor="middle" transform="rotate(-7 25 45)">P</text><text x="58" y="57" text-anchor="middle" transform="rotate(5 58 45)">o</text><text x="86" y="66" text-anchor="middle" transform="rotate(-4 86 45)">r</text><text x="111" y="57" text-anchor="middle" transform="rotate(6 111 45)">t</text><text x="139" y="66" text-anchor="middle" transform="rotate(-5 139 45)">o</text><text x="187" y="66" text-anchor="middle" transform="rotate(5 187 45)">P</text><text x="216" y="57" text-anchor="middle" transform="rotate(-6 216 45)">r</text><text x="238" y="66" text-anchor="middle" transform="rotate(4 238 45)">i</text><text x="260" y="57" text-anchor="middle" transform="rotate(-5 260 45)">s</text><text x="296" y="66" text-anchor="middle" transform="rotate(6 296 45)">m</text><text x="336" y="57" text-anchor="middle" transform="rotate(-4 336 45)">a</text></g><g stroke="#1d2142" stroke-width="4.500" stroke-linejoin="round" paint-order="stroke"><text x="25" y="66" text-anchor="middle" transform="rotate(-7 25 45)" fill="#ffc526">P</text><text x="58" y="57" text-anchor="middle" transform="rotate(5 58 45)" fill="#ff7a14">o</text><text x="86" y="66" text-anchor="middle" transform="rotate(-4 86 45)" fill="#f0452f">r</text><text x="111" y="57" text-anchor="middle" transform="rotate(6 111 45)" fill="#ff78b4">t</text><text x="139" y="66" text-anchor="middle" transform="rotate(-5 139 45)" fill="#8b5cf0">o</text><text x="187" y="66" text-anchor="middle" transform="rotate(5 187 45)" fill="#2f8cf0">P</text><text x="216" y="57" text-anchor="middle" transform="rotate(-6 216 45)" fill="#19b8d6">r</text><text x="238" y="66" text-anchor="middle" transform="rotate(4 238 45)" fill="#43c463">i</text><text x="260" y="57" text-anchor="middle" transform="rotate(-5 260 45)" fill="#ffc526">s</text><text x="296" y="66" text-anchor="middle" transform="rotate(6 296 45)" fill="#ff7a14">m</text><text x="336" y="57" text-anchor="middle" transform="rotate(-4 336 45)" fill="#f0452f">a</text></g></svg></h1>
   <div class="bot col"><div id="area"></div><button class="big" id="play"></button></div>
 </main>
 <style>
 #game{background:var(--sea)}#cv{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;align-items:center;gap:10px;pointer-events:none}#hud>*{pointer-events:auto}
-#hud .sq{width:44px;height:44px;border-radius:14px;background:var(--paper);box-shadow:0 3px 0 #0d6f8a;display:grid;place-items:center;flex:none}
-#ttl{flex:1;background:var(--paper);border-radius:14px;box-shadow:0 3px 0 #0d6f8a;height:44px;padding:4px 12px;display:grid;align-content:center}
-#ttl div{display:flex;justify-content:space-between;font-size:14px;line-height:1.25}#ttl .bar{height:8px;border-radius:4px;background:#eadbb2;overflow:hidden;margin-top:3px}#ttl i{display:block;height:100%;width:0;background:#2ea64c;transition:width .3s}
+#hud .sq{width:48px;height:48px;border:var(--b);border-radius:var(--w2);background:var(--sun);box-shadow:0 4px 0 var(--ol);display:grid;place-items:center;flex:none}
+#ttl{flex:1;background:var(--paper);border:var(--b);border-radius:var(--w1);box-shadow:0 4px 0 var(--ol);height:48px;padding:2px 12px;display:grid;align-content:center}
+#ttl div{display:flex;justify-content:space-between;font-size:14px;line-height:1.25}#ttl .bar{height:12px;border:2px solid var(--ol);border-radius:7px;background:#fff;overflow:hidden;margin-top:1px}#ttl i{display:block;height:100%;width:0;background:#43c463;transition:width .3s}
 #game[data-t=dificil] #ttl{background:#8e3fb8;color:#fff}#game[data-t=super] #ttl{background:#d4261a;color:#fff}
 #tm{font-size:20px;justify-content:center;padding:0 14px}#tm.low{background:var(--red);color:#fff}
 #bst{position:absolute;bottom:0;left:0;right:0;padding:0 16px 14px;display:flex;justify-content:center;gap:12px}
-#bst button{position:relative;flex:1;max-width:130px;height:74px;border-radius:18px;background:var(--paper);box-shadow:0 5px 0 #8f7a4a;font-size:13px;font-weight:800;display:grid;justify-items:center;align-content:center}
-#bst svg{width:34px;height:34px}#bst em{position:absolute;top:-9px;right:-5px;font:400 14px/24px "Lilita One",sans-serif;background:#1c6fd1;color:#fff;border-radius:12px;min-width:24px;padding:0 7px}
-#bst button.off{opacity:.55}#bst button.on{background:var(--sun)}
-#say{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(90%,430px);background:#12304a;color:#fff;border-radius:16px;padding:11px 16px;text-align:center;font-size:16px;pointer-events:none;transition:opacity .2s}#say:empty{opacity:0}
-#chain{position:absolute;left:0;right:0;top:34%;text-align:center;font:400 64px "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:3px #12304a;paint-order:stroke;pointer-events:none;opacity:0}#chain.go{animation:ch .9s}@keyframes ch{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1) translateY(-30px)}}
+#bst button{position:relative;flex:1;max-width:130px;height:76px;border:var(--b);border-radius:var(--w1);background:var(--paper);box-shadow:0 5px 0 var(--ol);font-size:13px;font-weight:800;display:grid;justify-items:center;align-content:center}
+#bst svg{width:34px;height:34px}#bst em{position:absolute;top:-9px;right:-5px;font:400 14px/22px "Lilita One",sans-serif;background:#2f8cf0;color:#fff;border:2.5px solid var(--ol);border-radius:13px;min-width:27px;padding:0 6px}#bst button:nth-child(2){border-radius:var(--w2)}
+#bst button.off{background:#d8cdb0;border-style:dashed}#bst button.off svg{opacity:.45}#bst button.on{background:var(--sun)}
+#say{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(90%,430px);background:#fff;color:var(--ink);border:var(--b);border-radius:var(--w2);box-shadow:0 4px 0 var(--ol);padding:10px 16px;text-align:center;font-size:16px;font-weight:800;pointer-events:none;transition:opacity .2s}#say:empty{opacity:0}
+#chain{position:absolute;left:0;right:0;top:34%;text-align:center;font:400 64px "Lilita One",sans-serif;color:var(--sun);text-shadow:4px 0 var(--ol),-4px 0 var(--ol),0 4px var(--ol),0 -4px var(--ol),3px 3px var(--ol),-3px 3px var(--ol),3px -3px var(--ol),-3px -3px var(--ol),0 8px var(--ol);pointer-events:none;opacity:0}#chain.go{animation:ch .9s}@keyframes ch{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1) translateY(-30px)}}
 </style>
 <section id="game" class="scr" hidden aria-label="Partida">
   <canvas id="cv" tabindex="0" aria-label="Tabuleiro. Use as setas e Enter para jogar pelo teclado."></canvas>
@@ -65,12 +70,12 @@ button:focus-visible{outline:3px solid #12304a;outline-offset:2px}
   <div id="chain" aria-live="polite"></div><div id="say" role="status"></div><div class="col" id="bst"></div>
 </section>
 <style>
-#md{position:absolute;top:0;right:0;bottom:0;left:0;background:#0d2a4280;display:grid;align-items:end;justify-items:center;padding:16px}#md[hidden]{display:none}#md.mid{align-items:center}
-#md>div{width:min(100%,430px);max-height:100%;overflow:auto;background:var(--paper);border-radius:26px;padding:22px 20px 24px;box-shadow:0 7px 0 var(--line);display:grid;gap:14px;animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px)}}
-#md h2{margin:0;font-size:32px;text-align:center}#md p{margin:0;text-align:center}#md ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}#md li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 12px}#md li b{margin-left:auto}
-#md label{display:flex;align-items:center;justify-content:space-between;min-height:44px;background:#fff;border-radius:12px;padding:0 14px}#md input[type=checkbox]{width:26px;height:26px;accent-color:#2ea64c}#md input[type=number]{width:80px;height:36px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;text-align:center;background:#fff;color:inherit}
+#md{position:absolute;top:0;right:0;bottom:0;left:0;background:#1d21428c;display:grid;align-items:end;justify-items:center;padding:16px}#md[hidden]{display:none}#md.mid{align-items:center}
+#md>div{width:min(100%,430px);max-height:100%;overflow:auto;background:var(--paper);border:4px solid var(--ol);border-radius:30px 24px 32px 22px/24px 32px 22px 30px;padding:20px 18px 24px;box-shadow:0 8px 0 var(--ol);display:grid;gap:14px;animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px)}}
+#mb>h2{justify-self:center;margin:2px 0 4px;font-size:28px;text-align:center;color:#fff;text-shadow:var(--txt);background:#2f8cf0;border:var(--b);border-radius:var(--w1);padding:8px 22px 11px;transform:rotate(-2deg);box-shadow:0 5px 0 var(--ol)}#md p{margin:0;text-align:center}#md ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}#md li{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--ol);border-radius:16px 12px 18px 13px;padding:7px 12px;font-weight:800}#md li b{margin-left:auto}
+#md label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;background:#fff;border:2.5px solid var(--ol);border-radius:18px 13px 16px 14px/14px 18px 13px 16px;padding:0 12px;font-weight:800;cursor:pointer}#md label svg{width:30px;height:30px;flex:none;margin-right:10px}#md label span{display:flex;align-items:center;flex:1}#md input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:58px;height:32px;margin:0;border:var(--b);border-radius:17px;background:#cfc6b4;position:relative;cursor:pointer;transition:background .15s}#md input[type=checkbox]::after{content:"";position:absolute;left:1px;top:1px;width:18px;height:18px;border:var(--b);border-radius:50%;background:#fff;transition:transform .15s}#md input[type=checkbox]:checked{background:#43c463}#md input[type=checkbox]:checked::after{transform:translateX(26px)}#md input[type=checkbox]:focus-visible{outline:3px solid #2f8cf0;outline-offset:2px}#md input[type=number]{width:80px;height:36px;font:inherit;font-size:16px;border:2.5px solid var(--ol);border-radius:12px;text-align:center;background:#fff;color:inherit}
 #md article{font-size:16px;font-weight:500;line-height:1.5}#md article p{text-align:left;margin:10px 0}#md article h2{font-size:26px;text-align:left}#md article h3{font:400 19px/1.2 "Lilita One",sans-serif;margin:20px 0 6px}#md article ul,#md article ol{list-style:disc;padding-left:20px;display:block}#md article li{display:list-item;background:none;padding:3px 0}#md article li b{margin:0}#md article a{color:#0b5fa8}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .big{font-size:clamp(16px,5vw,21px);padding-left:8px;padding-right:8px}.num{font:400 54px/1 "Lilita One",sans-serif;text-align:center;color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .big{font-size:clamp(16px,5vw,21px);padding-left:8px;padding-right:8px}.num{font:400 54px/1 "Lilita One",sans-serif;text-align:center;color:var(--sun);text-shadow:3px 0 var(--ol),-3px 0 var(--ol),0 3px var(--ol),0 -3px var(--ol),2px 2px var(--ol),-2px 2px var(--ol),2px -2px var(--ol),-2px -2px var(--ol),0 6px var(--ol)}
 </style>
 <div id="md" hidden role="dialog" aria-modal="true"><div id="mb"></div></div>
 <script>
