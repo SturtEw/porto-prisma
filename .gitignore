@@ -1,0 +1,7 @@
+dist/
+node_modules/
+*.jks
+*.keystore
+chave*
+*.png
+!android/res/**/*.png

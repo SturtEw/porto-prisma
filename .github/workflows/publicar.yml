@@ -1,0 +1,33 @@
+# Cada push na main testa, compila, assina e publica uma versão. O app instalado baixa sozinho.
+name: Publicar versão
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Ferramentas Android
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends aapt apksigner zipalign dalvik-exchange libandroid-23-java
+      - name: Compilar e assinar
+        env:
+          CHAVE_B64: ${{ secrets.CHAVE_B64 }}
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+          REPO: ${{ github.repository }}
+        run: |
+          test -n "$CHAVE_B64" || { echo "::error::Falta o segredo CHAVE_B64"; exit 1; }
+          echo "$CHAVE_B64" | base64 -d > "$RUNNER_TEMP/chave.jks"
+          CHAVE="$RUNNER_TEMP/chave.jks" tools/compilar-apk.sh
+          rm "$RUNNER_TEMP/chave.jks"
+      - name: Publicar release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          N=$(node -p "require('./dist/versao.json').nome")
+          gh release create "v$N" dist/porto-prisma.apk dist/index.html dist/versao.json --title "Porto Prisma $N" --notes "$(git log -1 --pretty=%B)" --target "$GITHUB_SHA"

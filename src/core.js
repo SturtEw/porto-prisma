@@ -1,0 +1,94 @@
+// Porto Prisma: regras puras, sem tela. O mesmo arquivo roda no jogo, nos testes e no gerador de fases.
+const Core = (() => {
+  const CAP = 6, MAXRUN = 3;
+  const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+
+  // Cria uma fase a partir da seed. d: {W,H,C cores,N barcos,M mistura,T vagas,seed,tarp lonas,ice gelos,limit segundos}
+  function create(d) {
+    const { W, H, C, N, M } = d, r = rng(d.seed), n = W * H;
+    const boats = Array.from({ length: N }, (_, i) => i < C ? i : Math.floor(r() * C));
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [boats[i], boats[j]] = [boats[j], boats[i]]; }
+    const seq = [];
+    for (let k = 0; k < N; k++) for (let j = 0; j < CAP; j++) seq.push([k * CAP + j + r() * M * CAP * 2 * k / N, boats[k]]);
+    seq.sort((a, b) => a[0] - b[0]);
+    const cells = Array.from({ length: n }, (_, i) => [Math.floor(i / W) + 1.2 * r(), i]).sort((a, b) => a[0] - b[0]);
+    const b = Array.from({ length: n }, () => []), base = Math.floor(seq.length / n), extra = seq.length % n;
+    let k = 0;
+    cells.forEach(([, cell], j) => { const m = base + (j < extra ? 1 : 0); for (let z = 0; z < m; z++) b[cell].unshift(seq[k++][1]); });
+    const hid = Array(n).fill(0), ice = Array(n).fill(0);
+    const pick = (count, arr, val, from) => { let g = 0; while (count > 0 && g++ < 400) { const c = W * from + Math.floor(r() * (n - W * from)); if (!hid[c] && !ice[c] && b[c].length) { arr[c] = val; count--; } } };
+    pick(d.ice || 0, ice, 3, 1); pick(d.tarp || 0, hid, 1, 1);
+    return { W, H, T: d.T || 5, b, hid, ice, act: [{ c: boats[0], l: 0 }, N > 1 ? { c: boats[1], l: 0 } : null], q: boats.slice(2).map(c => ({ c, l: 0 })), tray: [], raft: [], dep: 0, total: seq.length };
+  }
+  const clone = s => ({ ...s, b: s.b.map(x => x.slice()), hid: s.hid.slice(), ice: s.ice.slice(), act: s.act.map(x => x && { c: x.c, l: x.l }), q: s.q.map(x => ({ c: x.c, l: x.l })), tray: s.tray.slice(), raft: s.raft.slice() });
+  const left = s => { let n = 0; for (const x of s.b) n += x.length; return n; };
+  const near = (s, i) => { const x = i % s.W, o = []; if (x) o.push(i - 1); if (x < s.W - 1) o.push(i + 1); if (i >= s.W) o.push(i - s.W); if (i + s.W < s.b.length) o.push(i + s.W); return o; };
+
+  // Pilhas alcançáveis pela frente. O gelo bloqueia a própria pilha.
+  function free(s) {
+    const seen = new Uint8Array(s.b.length), st = [], out = [];
+    for (let x = 0; x < s.W; x++) st.push(x);
+    while (st.length) { const c = st.pop(); if (seen[c]) continue; seen[c] = 1; if (s.b[c].length) { if (!s.ice[c]) out.push(c); continue; }
+      const x = c % s.W; if (x) st.push(c - 1); if (x < s.W - 1) st.push(c + 1); if (c >= s.W) st.push(c - s.W); if (c + s.W < s.b.length) st.push(c + s.W); }
+    return out;
+  }
+  const run = v => { let n = 1; const k = v.length; while (n < MAXRUN && n < k && v[k - 1 - n] === v[k - 1]) n++; return n; };
+
+  // Embarca caixas (balsa, cais, mão) até nada mudar. Devolve quantos barcos zarparam.
+  function settle(s, hand, ev) {
+    let chain = 0, go = true;
+    while (go) { go = false;
+      for (let i = 0; i < 2; i++) { const a = s.act[i]; if (!a) continue;
+        for (const [name, src] of [['raft', s.raft], ['tray', s.tray], ['hand', hand]])
+          while (a.l < CAP) { const k = src.indexOf(a.c); if (k < 0) break; src.splice(k, 1); ev && ev.push({ t: 'board', from: name, berth: i, c: a.c, slot: a.l }); a.l++; go = true; }
+        if (a.l === CAP) { go = true; chain++; s.dep++; s.act[i] = s.q.shift() || null; ev && ev.push({ t: 'depart', berth: i, c: a.c, next: s.act[i] && { ...s.act[i] } });
+          for (let c = 0; c < s.ice.length; c++) if (s.ice[c]) { s.ice[c]--; ev && ev.push({ t: 'ice', cell: c, left: s.ice[c] }); } }
+      } }
+    return chain;
+  }
+  function reveal(s, i, ev) { if (s.b[i].length) return; for (const j of near(s, i)) if (s.hid[j]) { s.hid[j] = 0; ev && ev.push({ t: 'reveal', cell: j }); } }
+
+  // Aplica um toque em s. Só chame com pilha livre. Devolve false, sem garantia de estado, se estourar o cais: use tap().
+  function apply(s, i, ev) {
+    const v = s.b[i], n = run(v), c = v[v.length - 1], hand = Array(n).fill(c); v.length -= n;
+    ev && ev.push({ t: 'lift', cell: i, n, c }); reveal(s, i, ev);
+    const chain = settle(s, hand, ev);
+    if (s.tray.length + hand.length > s.T) return false;
+    for (const h of hand) { s.tray.push(h); ev && ev.push({ t: 'toTray', c: h }); }
+    ev && chain && ev.push({ t: 'chain', n: chain }); return true;
+  }
+  function tap(s, i) {
+    if (!s.b[i] || !s.b[i].length) return { ok: false, why: 'empty' };
+    if (s.ice[i]) return { ok: false, why: 'ice' };
+    if (!free(s).includes(i)) return { ok: false, why: 'blocked' };
+    const n = clone(s), ev = []; if (!apply(n, i, ev)) return { ok: false, why: 'full' };
+    return { ok: true, s: n, ev };
+  }
+  function moves(s) { const o = []; for (const i of free(s)) { const n = clone(s); if (apply(n, i)) o.push([i, n]); } return o; }
+
+  // Ajudas
+  function rescue(s, count = 99) { const n = clone(s), ev = []; const mv = n.tray.splice(0, Math.min(count, n.tray.length)); for (const c of mv) { n.raft.push(c); ev.push({ t: 'toRaft', c }); } const ch = settle(n, [], ev); ch && ev.push({ t: 'chain', n: ch }); return { s: n, ev }; }
+  function hook(s, i) { if (!s.b[i] || !s.b[i].length) return null; const n = clone(s), ev = [], v = n.b[i], k = run(v), c = v[v.length - 1]; v.length -= k; n.ice[i] = 0; n.hid[i] = 0; ev.push({ t: 'lift', cell: i, n: k, c }); reveal(n, i, ev);
+    for (let j = 0; j < k; j++) { n.raft.push(c); ev.push({ t: 'handRaft', c }); } const ch = settle(n, [], ev); ch && ev.push({ t: 'chain', n: ch }); return { s: n, ev }; }
+  function newTide(s) {
+    const cnt = {}; for (const i of free(s)) { const v = s.b[i]; cnt[v[v.length - 1]] = (cnt[v[v.length - 1]] || 0) + run(v); }
+    const all = [...s.act.map((b, i) => b && { b, k: i - 2 }), ...s.q.map((b, i) => ({ b, k: i }))].filter(Boolean), best = [], used = {};
+    for (const o of all.slice().sort((x, y) => (cnt[y.b.c] || 0) - (cnt[x.b.c] || 0) || x.k - y.k)) if (!used[o.b.c] && best.length < 2) { used[o.b.c] = 1; best.push(o); }
+    if (best.length < 2 || best.every(o => o.k < 0) || !best.some(o => o.k >= 0 && cnt[o.b.c])) return null;
+    const n = clone(s), pickB = best.map(o => o.k < 0 ? n.act[o.k + 2] : n.q[o.k]), out = n.act.filter(a => a && !pickB.includes(a));
+    n.q = [...out, ...n.q.filter(x => !pickB.includes(x))];
+    const stay = n.act.map(a => a && pickB.includes(a) ? a : null), inc = pickB.filter(x => !stay.includes(x)); n.act = stay.map(a => a || inc.shift());
+    const ev = [{ t: 'swap', act: n.act.map(a => ({ ...a })) }], ch = settle(n, [], ev); ch && ev.push({ t: 'chain', n: ch }); return { s: n, ev };
+  }
+
+  // Bot
+  function play(s, skill, r) { let taps = 0;
+    while (left(s)) { const m = moves(s); if (!m.length) return { win: false, s, taps }; taps++;
+      if (r() > skill) { s = m[Math.floor(r() * m.length)][1]; continue; }
+      let best = 1e9, bs = null; for (const [, n] of m) { let nx = 0; for (const i of free(n)) { const v = n.b[i], c = v[v.length - 1]; if ((n.act[0] && n.act[0].c === c) || (n.act[1] && n.act[1].c === c)) nx++; } const v = n.tray.length - .3 * Math.min(4, nx) + .01 * r(); if (v < best) { best = v; bs = n; } } s = bs; }
+    return { win: true, s, taps }; }
+  const SK = [1, .95, .9, .8];
+  function solvable(s, tries = 200, ms = 1e9, seed = 1) { const r = rng(seed), t0 = Date.now(); for (let i = 0; i < tries; i++) { if (play(s, SK[i % 4], r).win) return true; if (Date.now() - t0 > ms) break; } return false; }
+  return { CAP, create, clone, left, free, run, tap, moves, rescue, hook, newTide, play, solvable, rng, near };
+})();
+if (typeof module !== 'undefined') module.exports = Core;

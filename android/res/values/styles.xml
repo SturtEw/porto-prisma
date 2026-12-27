@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="mar">#17A9C4</color>
+  <style name="Jogo" parent="@android:style/Theme.Material.Light.NoActionBar.Fullscreen"><item name="android:windowBackground">@color/mar</item></style>
+</resources>
