@@ -1,0 +1,20 @@
+# Testes em ramos de trabalho. Não compila nem publica nada.
+name: Testar ramo
+on:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          npm install --no-save --no-package-lock playwright-core@1.49.1
+          mkdir -p node_modules/playwright && echo 'module.exports=require("playwright-core")' > node_modules/playwright/index.js
+          node tools/montar-html.js 1
+      - run: node tools/testar-regras.js && node tools/testar-progresso.js
+      - name: Amigos com as regras do Firestore
+        run: tools/testar-social-regras.sh

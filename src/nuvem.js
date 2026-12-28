@@ -26,5 +26,11 @@ const Nuvem = (() => {
   const anota = (rev, texto) => { if (conta) { conta.rev = rev; conta.sent = texto; guarda(); } };
   // Chame logo após um login novo: o Google exige autenticação recente para excluir.
   async function excluir() { const t = await acesso(); await pede(doc(), 'DELETE', null, t); await pede(id('delete'), 'POST', { idToken: t }); sair(); }
-  return { get conta() { return conta; }, ligada: () => !!(C.apiKey && C.projectId && C.webClientId && window.PPNative && PPNative.login), entrar, baixar, enviar, anota, excluir, sair, clientId: C.webClientId };
+  // Junta outro login (Facebook) a esta conta. Devolve o identificador lá. O Firebase recusa se já for de outra conta.
+  async function vincula(prov, acessoToken) { const t = await acesso(), j = await pede(id('signInWithIdp'), 'POST', { idToken: t, postBody: `access_token=${encodeURIComponent(acessoToken)}&providerId=${prov}`, requestUri: 'http://localhost', returnSecureToken: true }); if (j.localId !== conta.uid || j.errorMessage) throw Error(j.errorMessage || 'FEDERATED_USER_ID_ALREADY_LINKED'); renova(j); return identidade(prov); }
+  async function desvincula(prov) { renova(await pede(id('update'), 'POST', { idToken: await acesso(), deleteProvider: [prov], returnSecureToken: true })); }
+  const renova = j => { if (j.refreshToken) conta.refresh = j.refreshToken; if (j.idToken) { token = j.idToken; expira = Date.now() + ((j.expiresIn || 3600) - 300) * 1000; } else expira = 0; guarda(); };
+  /** Identificador desta conta em outro provedor, lido do próprio token. '' se não houver. */
+  async function identidade(prov) { const t = await acesso(); try { const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))), i = p.firebase && p.firebase.identities && p.firebase.identities[prov]; return i && i[0] || ''; } catch (e) { return ''; } }
+  return { pede, acesso, vincula, desvincula, identidade, get conta() { return conta; }, ligada: () => !!(C.apiKey && C.projectId && C.webClientId && window.PPNative && PPNative.login), entrar, baixar, enviar, anota, excluir, sair, clientId: C.webClientId };
 })();

@@ -28,6 +28,10 @@ jobs:
           CHROME=$(which google-chrome) node tools/testar-nuvem.js
           CHROME=$(which google-chrome) node tools/testar-loja.js
           CHROME=$(which google-chrome) node tools/testar-mapa.js
+          CHROME=$(which google-chrome) node tools/testar-fases.js
+          node tools/testar-regras.js && node tools/testar-progresso.js
+      - name: Testar amigos com as regras do Firestore
+        run: tools/testar-social-regras.sh
       - name: Conferir o Firebase
         run: node tools/testar-firebase.js
       - name: Compilar e assinar

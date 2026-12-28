@@ -3,7 +3,26 @@ const Core = (() => {
   const CAP = 6, MAXRUN = 3;
   const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
-  // Cria uma fase a partir da seed. d: {W,H,C cores,N barcos,M mistura,T vagas,seed,tarp lonas,ice gelos,limit segundos}
+  // ---------- Desafios do Pântano ----------
+  // Cada desafio é um modificador independente. Só entra na partida se a fase tiver o campo dele.
+  //   cria(s, valor, escolhe)  prepara o estado, guardado em s.mod[nome]
+  //   toque(s, m, ev, zarpou)  roda depois de cada toque válido. Tudo é determinístico: o robô e a Dica enxergam igual.
+  /** @typedef {{ cria: Function, toque?: Function }} Modificador @type {Object<string, Modificador>} */
+  const MODS = {
+    // Uma faixa de névoa esconde as cores de algumas colunas e anda 1 coluna a cada `passo` toques.
+    nevoa: { cria: (s, larg) => ({ col: 0, larg, dir: 1, passo: 3, falta: 3 }),
+      toque(s, m, ev) { if (--m.falta) return; m.falta = m.passo; if (m.col + m.dir < 0 || m.col + m.dir + m.larg > s.W) m.dir = -m.dir; m.col += m.dir; ev && ev.push({ t: 'nevoa', col: m.col }); } },
+    // Se nenhum barco zarpar em `k` toques, a corrente leva o barco menos cheio e traz o próximo da fila com outra cor.
+    corrente: { cria: (s, k) => ({ k, falta: k }),
+      toque(s, m, ev, zarpou) { if (zarpou) { m.falta = m.k; return; } if (--m.falta > 0) return; m.falta = m.k; const [a, b] = s.act; if (!a || !b) return; const i = b.l < a.l ? 1 : 0, j = s.q.findIndex(x => x.c !== a.c && x.c !== b.c); if (j < 0) return;
+        const vem = s.q[j]; s.q[j] = s.act[i]; s.act[i] = vem; ev && ev.push({ t: 'corrente' }, { t: 'swap', act: s.act.map(x => x && { ...x }) }); settle(s, [], ev); } },
+    // Pilha sobre vitória-régia: livre e parada por 6 toques, afunda. Volta à tona depois que 2 barcos zarpam.
+    regia: { cria(s, n, escolhe) { const v = Array(s.b.length).fill(0), m = Array(s.b.length).fill(0); escolhe(n, m, 1, 0); for (let i = 0; i < m.length; i++) if (m[i]) v[i] = 6; return { em: m, v }; },
+      toque(s, m, ev) { const f = free(s); let livres = f.length; for (const i of f) if (m.em[i]) { if (m.v[i] > 1) { m.v[i]--; continue; } if (livres < 3) continue; livres--; m.v[i] = 6; s.ice[i] = 2; ev && ev.push({ t: 'afunda', cell: i }); } } } };
+  const ativos = s => s.mod ? Object.keys(s.mod) : [];
+  const nublada = (s, i) => { const n = s.mod && s.mod.nevoa; if (!n) return false; const x = i % s.W; return x >= n.col && x < n.col + n.larg; };
+
+  // Cria uma fase a partir da seed. d: {W,H,C cores,N barcos,M mistura,T vagas,seed,tarp lonas,ice gelos,limit segundos,mais segundos por barco} e os campos de MODS
   function create(d) {
     const { W, H, C, N, M } = d, r = rng(d.seed), n = W * H;
     const boats = Array.from({ length: N }, (_, i) => i < C ? i : Math.floor(r() * C));
@@ -18,9 +37,10 @@ const Core = (() => {
     const hid = Array(n).fill(0), ice = Array(n).fill(0);
     const pick = (count, arr, val, from) => { let g = 0; while (count > 0 && g++ < 400) { const c = W * from + Math.floor(r() * (n - W * from)); if (!hid[c] && !ice[c] && b[c].length) { arr[c] = val; count--; } } };
     pick(d.ice || 0, ice, 3, 1); pick(d.tarp || 0, hid, 1, 1);
-    return { W, H, T: d.T || 5, b, hid, ice, act: [{ c: boats[0], l: 0 }, N > 1 ? { c: boats[1], l: 0 } : null], q: boats.slice(2).map(c => ({ c, l: 0 })), tray: [], raft: [], dep: 0, total: seq.length };
+    const s = { W, H, T: d.T || 5, b, hid, ice, act: [{ c: boats[0], l: 0 }, N > 1 ? { c: boats[1], l: 0 } : null], q: boats.slice(2).map(c => ({ c, l: 0 })), tray: [], raft: [], dep: 0, total: seq.length }; for (const k in MODS) if (d[k]) (s.mod = s.mod || {})[k] = MODS[k].cria(s, d[k], pick); return s;
   }
-  const clone = s => ({ ...s, b: s.b.map(x => x.slice()), hid: s.hid.slice(), ice: s.ice.slice(), act: s.act.map(x => x && { c: x.c, l: x.l }), q: s.q.map(x => ({ c: x.c, l: x.l })), tray: s.tray.slice(), raft: s.raft.slice() });
+  const clone = s => ({ ...s, b: s.b.map(x => x.slice()), hid: s.hid.slice(), ice: s.ice.slice(), act: s.act.map(x => x && { c: x.c, l: x.l }), q: s.q.map(x => ({ c: x.c, l: x.l })), tray: s.tray.slice(), raft: s.raft.slice(), ...(s.mod ? { mod: copiaMod(s.mod) } : {}) });
+  const copiaMod = m => { const o = {}; for (const k in m) { const c = o[k] = { ...m[k] }; for (const j in c) if (Array.isArray(c[j])) c[j] = c[j].slice(); } return o; };
   const left = s => { let n = 0; for (const x of s.b) n += x.length; return n; };
   const near = (s, i) => { const x = i % s.W, o = []; if (x) o.push(i - 1); if (x < s.W - 1) o.push(i + 1); if (i >= s.W) o.push(i - s.W); if (i + s.W < s.b.length) o.push(i + s.W); return o; };
 
@@ -55,7 +75,7 @@ const Core = (() => {
     const chain = settle(s, hand, ev);
     if (s.tray.length + hand.length > s.T) return false;
     for (const h of hand) { s.tray.push(h); ev && ev.push({ t: 'toTray', c: h }); }
-    ev && chain && ev.push({ t: 'chain', n: chain }); return true;
+    ev && chain && ev.push({ t: 'chain', n: chain }); for (const k of ativos(s)) MODS[k].toque(s, s.mod[k], ev, chain); return true;
   }
   function tap(s, i) {
     if (!s.b[i] || !s.b[i].length) return { ok: false, why: 'empty' };
@@ -91,6 +111,8 @@ const Core = (() => {
   function solvable(s, tries = 200, ms = 1e9, seed = 1) { const r = rng(seed), t0 = Date.now(); for (let i = 0; i < tries; i++) { if (play(s, SK[i % 4], r).win) return true; if (Date.now() - t0 > ms) break; } return false; }
   // Primeiros toques de uma partida que o bot consegue vencer a partir daqui. null = nenhuma encontrada.
   function guide(s, n = 3, ms = 600, seed = 1) { const r = rng(seed), t0 = Date.now(); for (let i = 0; i < 400; i++) { let q = s; const path = []; while (left(q)) { const m = moves(q); if (!m.length) break; let pick = null; if (r() > SK[i % 4]) pick = m[Math.floor(r() * m.length)]; else { let best = 1e9; for (const x of m) { let nx = 0; for (const j of free(x[1])) { const v = x[1].b[j], c = v[v.length - 1]; if (x[1].act.some(a => a && a.c === c)) nx++; } const v = x[1].tray.length - .3 * Math.min(4, nx) + .01 * r(); if (v < best) { best = v; pick = x; } } } path.push(pick[0]); q = pick[1]; } if (!left(q)) return path.slice(0, n); if (Date.now() - t0 > ms) break; } return null; }
-  return { CAP, guide, create, clone, left, free, run, tap, moves, rescue, hook, newTide, play, solvable, rng, near };
+  // Modelo paramétrico: usado se uma fase ainda não estiver no registro. Sempre a mesma para o mesmo número, sempre com solução.
+  function modelo(l) { const d = { l, tier: 'normal', W: 5, H: 5, C: 6, N: 12, M: 3, T: 5, seed: l * 100000, win: .8, taps: 48, modelo: true }; if (l > 60) d[['nevoa', 'corrente', 'regia'][l % 3]] = [2, 8, 4][l % 3]; while (!solvable(create(d), 60)) d.seed++; return d; }
+  return { CAP, MODS, nublada, modelo, guide, create, clone, left, free, run, tap, moves, rescue, hook, newTide, play, solvable, rng, near };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

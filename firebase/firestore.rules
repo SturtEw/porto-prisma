@@ -1,16 +1,95 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function logado() { return request.auth != null; }
+    function eu() { return request.auth.uid; }
+    function novo() { return request.resource.data; }
+    function doc(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function par(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+
     // Cada conta só enxerga e altera o próprio progresso.
     match /saves/{uid} {
-      function dono() { return request.auth != null && request.auth.uid == uid; }
+      function dono() { return logado() && eu() == uid; }
       function valido() {
-        return request.resource.data.keys().hasOnly(['dados', 'versao'])
-          && request.resource.data.dados is string && request.resource.data.dados.size() < 20000
-          && request.resource.data.versao is int;
+        return novo().keys().hasOnly(['dados', 'versao'])
+          && novo().dados is string && novo().dados.size() < 20000
+          && novo().versao is int;
       }
       allow get, delete: if dono();
       allow create, update: if dono() && valido();
+    }
+
+    // Perfil: visível só para o dono e para quem já é amigo. Ninguém lista perfis.
+    match /perfis/{uid} {
+      function dono() { return logado() && eu() == uid; }
+      function valido() {
+        return novo().keys().hasOnly(['apelido', 'codigo', 'avatar', 'fb', 'fase', 'concluidas', 'tempos'])
+          && novo().keys().hasAll(['apelido', 'codigo', 'avatar', 'fb', 'fase', 'concluidas', 'tempos'])
+          && novo().apelido is string && novo().apelido.size() >= 3 && novo().apelido.size() <= 16
+          && novo().avatar is int && novo().avatar >= 0 && novo().avatar < 20
+          && novo().fb is bool
+          && novo().fase is int && novo().fase >= 1 && novo().fase <= 121
+          && novo().concluidas is int && novo().concluidas >= 0 && novo().concluidas <= 120
+          && novo().tempos is map && novo().tempos.size() <= 120;
+      }
+      allow get: if dono() || (logado() && exists(doc('amizades', par(eu(), uid))));
+      allow create: if dono() && valido() && getAfter(doc('codigos', novo().codigo)).data.uid == uid;
+      allow update: if dono() && valido() && novo().codigo == resource.data.codigo;
+      allow delete: if dono();
+    }
+
+    // Código de amigo: quem tem o código descobre a conta. Não dá para listar.
+    match /codigos/{codigo} {
+      allow get: if logado();
+      allow create: if logado() && codigo.matches('^[2-9A-HJKMNP-Z]{8}$')
+        && novo().keys().hasOnly(['uid']) && novo().uid == eu()
+        && getAfter(doc('perfis', eu())).data.codigo == codigo;
+      allow delete: if logado() && resource.data.uid == eu();
+    }
+
+    // Pedido de amizade. O nome do documento, de_para, impede pedido repetido.
+    match /pedidos/{id} {
+      function valido() {
+        return novo().keys().hasOnly(['de', 'para', 'apelido', 'codigo', 'avatar', 'origem', 'estado'])
+          && id == novo().de + '_' + novo().para && novo().de != novo().para
+          && novo().apelido is string && novo().apelido.size() >= 3 && novo().apelido.size() <= 16
+          && novo().codigo is string && novo().codigo.size() == 8
+          && novo().avatar is int && novo().origem in ['id', 'facebook'];
+      }
+      allow read: if logado() && (resource.data.de == eu() || resource.data.para == eu());
+      // Enviar: em nome próprio, com o apelido e o código do próprio perfil, para quem tem perfil e ainda não é amigo.
+      allow create: if logado() && valido() && (
+        (novo().de == eu() && novo().estado == 'pendente'
+          && get(doc('perfis', eu())).data.apelido == novo().apelido
+          && get(doc('perfis', eu())).data.codigo == novo().codigo
+          && exists(doc('perfis', novo().para))
+          && !exists(doc('amizades', par(novo().de, novo().para))))
+        // Bloquear: quem recebe deixa um pedido recusado no lugar.
+        || (novo().para == eu() && novo().estado == 'recusado'));
+      allow update: if logado() && resource.data.para == eu()
+        && novo().diff(resource.data).affectedKeys().hasOnly(['estado']) && novo().estado == 'recusado';
+      // Quem enviou só cancela enquanto está pendente. Assim, recusa e bloqueio valem.
+      allow delete: if logado() && (resource.data.para == eu()
+        || (resource.data.de == eu() && (resource.data.estado == 'pendente' || !existsAfter(doc('perfis', eu())))));
+    }
+
+    // Amizade: só nasce quando quem recebeu um pedido pendente aceita.
+    match /amizades/{id} {
+      function outro() { return novo().us[0] == eu() ? novo().us[1] : novo().us[0]; }
+      allow read, delete: if logado() && eu() in resource.data.us;
+      allow create: if logado() && novo().keys().hasOnly(['us', 'origem'])
+        && novo().us is list && novo().us.size() == 2 && eu() in novo().us && outro() != eu()
+        && id == par(novo().us[0], novo().us[1]) && novo().us[0] < novo().us[1]
+        && get(doc('pedidos', outro() + '_' + eu())).data.estado == 'pendente'
+        && get(doc('pedidos', outro() + '_' + eu())).data.origem == novo().origem;
+    }
+
+    // Facebook: só registra o identificador que o próprio Facebook confirmou no login.
+    match /facebook/{fbId} {
+      allow get: if logado();
+      allow create, update: if logado() && novo().keys().hasOnly(['uid']) && novo().uid == eu()
+        && fbId in request.auth.token.firebase.identities['facebook.com'];
+      allow delete: if logado() && resource.data.uid == eu();
     }
   }
 }

@@ -66,8 +66,8 @@ public class MainActivity extends Activity {
     // Endereço reservado pelo Android para conteúdo local. Mantém o progresso salvo entre versões.
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private static final String RELEASE = "https://github.com/" + BuildConfig.REPO + "/releases/latest/download/";
-    // Únicos endereços que o jogo pode acessar: login e progresso na nuvem.
-    private static final List<String> NUVEM = Arrays.asList("identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com");
+    // Únicos endereços que o jogo pode acessar: login, progresso na nuvem e, se vinculado, amigos do Facebook.
+    private static final List<String> NUVEM = Arrays.asList("identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com", "graph.facebook.com");
     private WebView web;
     private SharedPreferences prefs;
     private File ota;
@@ -266,6 +266,14 @@ public class MainActivity extends Activity {
                 } catch (RuntimeException e) { Log.w("PortoPrisma", "login", e); answer(null, "falha"); }
             });
         }
+        /** Abre o login do Facebook no navegador. A volta chega em onNewIntent. O jogo confere o valor de estado. */
+        @JavascriptInterface public void facebook(String appId, String estado) {
+            if (!appId.matches("[0-9]{5,20}") || !estado.matches("[0-9a-f]{32}")) return;
+            Uri u = Uri.parse("https://www.facebook.com/v23.0/dialog/oauth").buildUpon().appendQueryParameter("client_id", appId).appendQueryParameter("redirect_uri", VOLTA_FACEBOOK)
+                .appendQueryParameter("response_type", "token").appendQueryParameter("scope", "public_profile,user_friends").appendQueryParameter("state", estado).build();
+            esperaFacebook = estado;
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (RuntimeException e) { voltaFacebook("error=falha&state=" + estado); } });
+        }
         @JavascriptInterface public void logout() {
             runOnUiThread(() -> CredentialManager.create(MainActivity.this).clearCredentialStateAsync(new ClearCredentialStateRequest(), new CancellationSignal(), getMainExecutorCompat(),
                 new CredentialManagerCallback<Void, ClearCredentialException>() {
@@ -280,6 +288,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static final String VOLTA_FACEBOOK = "https://sturtew.github.io/porto-prisma/facebook.html";
+    private volatile String esperaFacebook;
+    private void voltaFacebook(String fragmento) { esperaFacebook = null; web.evaluateJavascript("window.onFacebook&&onFacebook(" + JSONObject.quote(fragmento) + ")", null); }
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        Uri u = i.getData();
+        if (u != null && "portoprisma".equals(u.getScheme()) && "facebook".equals(u.getHost()) && esperaFacebook != null) voltaFacebook(u.getEncodedFragment() == null ? "" : u.getEncodedFragment());
+    }
     @Override public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);
         if (f) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
@@ -288,6 +304,11 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.onBack?onBack():false", new ValueCallback<String>() { @Override public void onReceiveValue(String r) { if (!"true".equals(r)) finish(); } });
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); buscaCompras(); }
+    @Override protected void onResume() {
+        super.onResume(); web.onResume(); buscaCompras();
+        // Voltou do navegador sem concluir: avisa o jogo, para o botão não ficar travado.
+        final String e = esperaFacebook;
+        if (e != null) web.postDelayed(() -> { if (e.equals(esperaFacebook) && web.hasWindowFocus()) voltaFacebook("error=access_denied&state=" + e); }, 1500);
+    }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }
