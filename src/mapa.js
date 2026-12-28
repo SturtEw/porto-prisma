@@ -30,5 +30,5 @@ const MAPA = (() => {
 ${TRILHA.map(d => `<path d="${d}" fill="none" stroke-width="19"/>`).join('')}${TRILHA.map((d, i) => `<path d="${d}" fill="none" stroke="#f3cf87" stroke-width="13.500"/><path d="${d}" fill="none" stroke="#fff3cf" stroke-width="3" stroke-dasharray="1 11"/>`).join('')}
 ${neve ? `<g transform="translate(222 82) scale(.44)" stroke-width="4">${NEVE.pico}<path d="M-34 350q50-52 200-42 160-12 226 42-60 34-214 30-160 2-212-30z" fill="#fff"/>${NEVE.estacao}</g>${NEVE.dupla(268, 578, 44, .6)}` : moinho}${verde}${area(areas[2], 2)}${area(areas[1], 1)}${area(areas[0], 0)}
 <g class="livre"><ellipse cy="13" rx="17" ry="5" fill="#1d2142" opacity=".2" stroke="none"/><g class="anda"><g transform="scale(.72)">${caranguejo}</g></g></g>${baleia}${barquinho(festa)}${gaivota(300, 120, 0)}${gaivota(40, 590, 1)}${nuvem(300, .8, '')}${nuvem(500, .62, 'b')}</g>${neve ? NATAL.floco : ''}`; }
-  return { desenha, toque, TRILHA };
+  return { desenha, toque, TRILHA, LUGAR };
 })();

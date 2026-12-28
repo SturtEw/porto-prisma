@@ -34,5 +34,5 @@ const NATAL = (() => {
   const floco = Array.from({ length: 22 }, (_, i) => `<circle class="flo" cx="${(i * 83) % 420 - 10}" cy="-12" r="${2 + i % 3}" fill="#fff" stroke="none" style="animation-duration:${6 + i % 5 * 1.3}s;animation-delay:-${(i * 1.7 % 9).toFixed(1)}s"/>`).join('');
   // Personagens: gorro no sol; gorro e luvas no caranguejo.
   const sol = gorro(322, 164, 1.55, -9), luva = f => `<g transform="translate(${-30 * f} -18) scale(${f} 1)" stroke-width="2.600"><path d="M-8 3q-6-16 3-20 11-3 13 8 6-4 8 1 1 7-8 12z" fill="#2f9e4c"/><path d="M6-3q-1-5 3-7" fill="none" stroke-width="2"/><path d="M-3-11q1-3 4-4" fill="none" stroke="#fff" stroke-width="2.200"/><rect x="-10" y="1" width="20" height="8" rx="4" fill="#fff"/></g>`, touca = gorro(-1, -29, .66, -8);
-  return { itens, floco, sol, luva, touca };
+  return { itens, floco, sol, luva, touca, neve, luzes, laco, guir, pinheiro, bengala, gorro, presente };
 })();

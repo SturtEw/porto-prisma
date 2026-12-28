@@ -1,6 +1,6 @@
 # Termos de uso e responsabilidade
 
-Versão 3, de 28 de dezembro de 2026.
+Versão 4, de 28 de dezembro de 2026.
 
 Estes termos valem entre você e Carlos Ew, responsável pelo jogo Porto Prisma. Contato: ewscompany16@gmail.com.
 
@@ -38,7 +38,7 @@ Moedas, pérolas, vidas, vantagens, peças da vila e skins (visuais de construç
 ## 7. Amigos e ranking
 
 - O perfil de amigos é opcional. Ele tem apelido, avatar e um código para outras pessoas pedirem sua amizade. Quem tem seu código consegue enviar um pedido, e você decide se aceita, recusa ou bloqueia.
-- Amigos aceitos veem seu apelido, avatar, fase, data da última partida e melhores tempos, e você vê os deles.
+- Amigos aceitos veem seu apelido, avatar, fase, data da última partida, melhores tempos e maior nível no modo hardcore, e você vê os deles.
 - O apelido não pode ofender, enganar, fazer propaganda nem expor dados pessoais. Apelidos assim podem ser trocados ou o perfil pode ser removido. Denúncias: ewscompany16@gmail.com.
 - Os tempos são medidos no aparelho de cada jogador. O ranking é uma brincadeira entre amigos, sem prêmio, e tempos adulterados podem ser apagados.
 - O vínculo com o Facebook é opcional e só aparece quando estiver disponível na sua versão.

@@ -20,10 +20,10 @@ h = put(h, 'FONTS', font('"Lilita One"', '', 'lilita-one-latin-400-normal.woff2'
 h = put(h, 'CORE', `const BUILD = ${parseInt(process.argv[2]) || 1};\n` + r('src/core.js'));
 h = put(h, 'LEVELS', r('src/levels.js')); h = put(h, 'LEGAL', 'const LEGAL = ' + JSON.stringify({ versao, termos: md('legal/termos.md', 2), privacidade: md('legal/privacidade.md', 2) }).replace(/<\//g, '<\\/') + ';');
 h = put(h, 'NUVEM', 'const NUVEM_CONFIG = ' + r('config/nuvem.json').trim() + ';\n' + r('src/nuvem.js'));
-h = put(h, 'PROGRESSO', r('src/progresso.js')); h = put(h, 'SOCIAL', r('src/social.js')); h = put(h, 'PANTANO', r('src/pantano.js'));
+h = put(h, 'PROGRESSO', r('src/progresso.js')); h = put(h, 'SOCIAL', r('src/social.js')); h = put(h, 'PANTANO', r('src/pantano.js') + '\n' + r('src/brejo.js') + '\n' + r('src/tormenta.js') + '\n' + r('src/hardcore.js'));
 h = put(h, 'NATAL', r('src/natal.js'));
 h = put(h, 'NEVE', r('src/neve.js'));
 h = put(h, 'MAPA', r('src/mapa.js'));
 h = put(h, 'PALCO', r('src/palco.js'));
-h = put(h, 'GAME', r('src/game.js')); h = put(h, 'TELAS', r('src/telas.js'));
+h = put(h, 'GAME', r('src/game.js')); h = put(h, 'DURO', r('src/duro.js')); h = put(h, 'TELAS', r('src/telas.js'));
 fs.mkdirSync('dist', { recursive: true }); fs.writeFileSync('dist/index.html', h); console.log('dist/index.html', h.length);

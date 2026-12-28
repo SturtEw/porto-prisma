@@ -12,7 +12,7 @@ const Progresso = (() => {
   const fase = l => LEVELS[l - 1] && LEVELS[l - 1].l === l ? LEVELS[l - 1] : modelos[l] || (modelos[l] = Core.modelo(l));
   const bioma = l => BIOMAS[l > 60 ? 1 : 0];
   /** Aceita saves de qualquer versão. Não tira nada: fases 1 a 60 vencidas continuam vencidas, só sem tempo. */
-  function migra(S) { S.lvl = Math.max(1, Math.min(TOTAL + 1, Math.floor(S.lvl) || 1)); const r = {}; for (const k in S.rec || {}) { const x = S.rec[k], l = +k; if (l >= 1 && l <= TOTAL && l < S.lvl && x && x.t > 0 && x.t <= MAX) r[l] = { t: Math.round(x.t), n: x.n || 1, em: x.em || 0 }; } S.rec = r; S.bio = S.bio === 2 && S.lvl > 60 ? 2 : 1; while (S.boost.length < 4) S.boost.push(0); if (S.run && !(S.run.ms >= 0)) S.run.ms = null; return S; }
+  function migra(S) { S.lvl = Math.max(1, Math.min(TOTAL + 1, Math.floor(S.lvl) || 1)); const r = {}; for (const k in S.rec || {}) { const x = S.rec[k], l = +k; if (l >= 1 && l <= TOTAL && l < S.lvl && x && x.t > 0 && x.t <= MAX) r[l] = { t: Math.round(x.t), n: x.n || 1, em: x.em || 0 }; } S.rec = r; S.bio = S.bio === 3 ? 3 : S.bio === 2 && S.lvl > 60 ? 2 : 1; const teto = (n, m) => Math.max(0, Math.min(m, Math.floor(n) || 0)); S.built2 = teto(S.built2, 18); S.hard = teto(S.hard, 9999); while (S.boost.length < 4) S.boost.push(0); if (S.run && !(S.run.ms >= 0)) S.run.ms = null; return S; }
   const estado = (S, l) => l < S.lvl ? 'concluida' : l === S.lvl ? 'atual' : 'bloqueada';
   /** mm:ss.mmm */
   const formata = ms => { const t = Math.max(0, Math.round(ms)), p = (n, c) => String(n).padStart(c, '0'); return p(Math.floor(t / 60000), 2) + ':' + p(Math.floor(t / 1000) % 60, 2) + '.' + p(t % 1000, 3); };

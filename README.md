@@ -1,6 +1,6 @@
 # Porto Prisma
 
-Puzzle de organizar cores para celular: toque nas pilhas, encha os barcos e não deixe o cais lotar. Protótipo com 120 fases em dois biomas (Porto e Pântano), recordes de tempo, ranking de amigos, 4 vantagens e uma vila com 18 peças. Os anúncios são simulados.
+Puzzle de organizar cores para celular: toque nas pilhas, encha os barcos e não deixe o cais lotar. Protótipo com 120 fases em dois biomas (Porto e Pântano), modo hardcore sem fim com níveis procedurais, recordes de tempo, ranking de amigos, 4 vantagens e uma vila com 18 peças. Os anúncios são simulados.
 
 ## Instalar
 
@@ -43,6 +43,12 @@ O vínculo com o Facebook está pronto no código e desligado, porque depende de
 
 Em `localhost`, `window.PP_FACEBOOK_MOCK` liga um provedor de mentira para testes.
 
+## Modo hardcore
+
+Cada nível é criado na hora, a partir de uma semente aleatória. O pátio cresce de 2x2 até 10x10 e depois só a dificuldade sobe. O robô joga cada rascunho até 40 vezes: sem nenhuma vitória, o rascunho é descartado; com vitórias demais, o próximo fica mais apertado. Assim todo nível tem solução comprovada. O próximo nível é preparado em fatias de poucos milissegundos durante a partida.
+
+Para criar um desafio, adicione um modificador em `Core.MODS`, o nome e a estreia em `src/hardcore.js` e o desenho no quadro de `src/game.js`.
+
 ## Chave de assinatura
 
 O Android só aceita atualização assinada com a mesma chave. Ela fica nos segredos `CHAVE_B64` e `CHAVE_SENHA` do GitHub Actions e nunca no código. Guarde uma cópia: sem ela, quem já instalou teria de desinstalar para atualizar.
@@ -56,7 +62,11 @@ O Android só aceita atualização assinada com a mesma chave. Ela fica nos segr
 | `src/progresso.js` | Recordes, medalhas, biomas, ranking e migração de saves, sem tela |
 | `src/social.js` | Perfil, amigos, pedidos e provedores de login social |
 | `src/telas.js` | Barra de navegação e telas Fases, Amigos e Perfil |
-| `src/pantano.js` | Visual do Pântano |
+| `src/hardcore.js` | Gerador procedural do modo hardcore: tamanhos, desafios, dificuldade medida pelo robô e ranking, sem tela |
+| `src/duro.js` | Telas e corrida do modo hardcore |
+| `src/pantano.js` | Cores das partidas e desenhos dos desafios do Pântano |
+| `src/brejo.js` | Vila do Pântano: áreas, skins, paisagem e mapa |
+| `src/tormenta.js` | Cenário do modo hardcore |
 | `src/game.js`, `src/page.html` | Tela, som, vila e economia |
 | `src/natal.js` | Skins de Natal das construções |
 | `src/neve.js` | Paisagem "Montanha de neve" |
@@ -76,6 +86,8 @@ node tools/testar-regras.js            # regras e fases
 node tools/montar-html.js              # gera dist/index.html para abrir no navegador
 node tools/testar-progresso.js         # recordes, ranking e saves antigos
 node tools/gerar-fases.js 61 120       # recria um intervalo de fases
+node tools/testar-hardcore.js          # gerador hardcore: solução garantida, tamanhos e desafios
+node tools/testar-pantano.js           # vila do Pântano, aerobarco e corrida hardcore, no navegador
 node tools/testar-fases.js             # cronômetro, rejogar e Pântano, no navegador
 node tools/testar-social.js            # amigos com servidor simulado
 tools/testar-social-regras.sh          # amigos com o Firestore real no emulador (Java 21)

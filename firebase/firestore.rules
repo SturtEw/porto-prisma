@@ -23,14 +23,16 @@ service cloud.firestore {
     match /perfis/{uid} {
       function dono() { return logado() && eu() == uid; }
       function valido() {
-        return novo().keys().hasOnly(['apelido', 'codigo', 'avatar', 'fb', 'fase', 'concluidas', 'tempos'])
+        return novo().keys().hasOnly(['apelido', 'codigo', 'avatar', 'fb', 'fase', 'concluidas', 'tempos', 'hard'])
           && novo().keys().hasAll(['apelido', 'codigo', 'avatar', 'fb', 'fase', 'concluidas', 'tempos'])
           && novo().apelido is string && novo().apelido.size() >= 3 && novo().apelido.size() <= 16
           && novo().avatar is int && novo().avatar >= 0 && novo().avatar < 20
           && novo().fb is bool
           && novo().fase is int && novo().fase >= 1 && novo().fase <= 121
           && novo().concluidas is int && novo().concluidas >= 0 && novo().concluidas <= 120
-          && novo().tempos is map && novo().tempos.size() <= 120;
+          && novo().tempos is map && novo().tempos.size() <= 120
+          // Maior nível do modo hardcore. Opcional: versões antigas do app não enviam.
+          && (!('hard' in novo()) || (novo().hard is int && novo().hard >= 1 && novo().hard <= 9999));
       }
       allow get: if dono() || (logado() && exists(doc('amizades', par(eu(), uid))));
       allow create: if dono() && valido() && getAfter(doc('codigos', novo().codigo)).data.uid == uid;

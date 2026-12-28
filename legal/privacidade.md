@@ -1,6 +1,6 @@
 # Política de Privacidade do Porto Prisma
 
-Versão 3, de 28 de dezembro de 2026.
+Versão 4, de 28 de dezembro de 2026.
 
 O responsável pelo tratamento dos dados (controlador) é Carlos Ew. Contato para assuntos de privacidade: ewscompany16@gmail.com.
 
@@ -14,10 +14,10 @@ O responsável pelo tratamento dos dados (controlador) é Carlos Ew. Contato par
 
 ## 2. Dados tratados e para quê
 
-- **Progresso do jogo:** fase, melhores tempos, moedas, pérolas, vidas, ajudas, sequência de vitórias, peças da vila, skins e datas de uso dos bônus diários. Serve para continuar de onde você parou. Fica no aparelho e, com conta, também na nuvem.
+- **Progresso do jogo:** fase, melhores tempos, níveis e corridas do modo hardcore, moedas, pérolas, vidas, ajudas, sequência de vitórias, peças da vila, skins e datas de uso dos bônus diários. Serve para continuar de onde você parou. Fica no aparelho e, com conta, também na nuvem.
 - **Preferências:** som, vibração e exibição. Ficam só no aparelho.
 - **Dados da conta Google (só se você entrar):** identificador da conta, nome, e-mail e foto de perfil, fornecidos pelo Google. Servem para reconhecer sua conta. O jogo mostra apenas o e-mail, e somente para você.
-- **Perfil de amigos (só se você criar):** apelido, avatar, código de amigo, fase, quantidade de fases concluídas, melhores tempos e a data da última atualização. Servem para mostrar o ranking entre amigos. Só você e seus amigos aceitos veem. Um pedido de amizade leva seu apelido, avatar e código à pessoa que vai recebê-lo.
+- **Perfil de amigos (só se você criar):** apelido, avatar, código de amigo, fase, quantidade de fases concluídas, melhores tempos, maior nível no modo hardcore e a data da última atualização. Servem para mostrar o ranking entre amigos. Só você e seus amigos aceitos veem. Um pedido de amizade leva seu apelido, avatar e código à pessoa que vai recebê-lo.
 - **Amizades e pedidos:** com quem você tem amizade, os pedidos pendentes e os recusados ou bloqueados. Servem para manter sua lista e impedir pedidos repetidos.
 - **Facebook (só se você vincular, quando disponível):** seu identificador no Facebook e a lista de amigos que também vincularam o Porto Prisma, com o nome deles. O identificador fica guardado para que esses amigos encontrem você. Os nomes ficam só no seu aparelho. O jogo não publica nada no Facebook.
 - **Dados técnicos do login:** endereço IP e identificação do navegador ou sistema, tratados pelo Firebase Authentication para operar o login e protegê-lo contra abuso.

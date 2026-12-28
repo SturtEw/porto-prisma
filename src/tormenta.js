@@ -1,0 +1,15 @@
+// Cenário da tela inicial do modo hardcore: tempestade no porto e um polvo gigante roubando caixas.
+const TORMENTA = (() => {
+  const caixa = (x, y, c, g) => `<g transform="translate(${x} ${y}) rotate(${g})"><path d="M-17-17h34v34h-34z" fill="${c}"/><path d="M-17-17h34v12h-34z" fill="#fff" opacity=".28" stroke="none"/><path d="M-9 6h7M3 8h7" stroke-width="2.200"/></g>`;
+  const braco = (x, y, k, f, c, i) => `<g transform="translate(${x} ${y}) scale(${k * f} ${k})"><g class="vento" style="animation-delay:-${i * .6}s;animation-duration:2.6s"><path d="M-22 40Q-26-60 6-104 34-140 58-116 72-96 52-88 44-86 44-96 26-100 20-60 14-10 24 40z" fill="#c2417f"/><path d="M2 30q-4-60 12-96" fill="none" stroke="#ffb3d4" stroke-width="9" stroke-dasharray="1 15"/>${caixa(64, -132, c, 12)}</g></g>`;
+  const nuvem = (x, y, k, c) => `<g class="nuv ${c}"><path transform="translate(${x} ${y}) scale(${k})" d="M8 60a26 26 0 0 1 4-48 34 34 0 0 1 64-6 28 28 0 0 1 46 16 20 20 0 0 1-4 38z" fill="#4a4180"/></g>`;
+  const raio = (x, y, k, d) => `<g class="pulsa" style="animation-duration:${d}s"><path transform="translate(${x} ${y}) scale(${k})" d="M10 0L-14 44H4L-8 86 26 34H8L22 0z" fill="#ffe14a"/></g>`;
+  const onda = (y, w, a, c) => `<path d="M-700 1500V${y}${`q${w / 2} ${a} ${w} 0`.repeat(Math.ceil(1800 / w))}V1500z" fill="${c}"/>`;
+  const cena = () => `<g stroke="#1d2142" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-1600-900h3600v2600h-3600z" fill="#2a2355" stroke="none"/><path d="M-700 230q260-50 520 0t520 0 700 0v300h-1740z" fill="#3a3272" stroke="none"/>
+${raio(88, 214, 1.1, 1.3)}${raio(318, 226, .9, 1.9)}${nuvem(20, 168, 1, '')}${nuvem(232, 150, 1.15, 'b')}${nuvem(140, 206, .7, 'b')}
+${onda(356, 90, 26, '#41489a')}<g class="boia" style="animation-duration:2.4s"><path d="M116 470q-18-104 84-108 102 4 84 108z" fill="#d9508f"/><path d="M142 404q8-24 30-30" fill="none" stroke="#ffb3d4" stroke-width="6"/><ellipse cx="170" cy="424" rx="17" ry="19" fill="#fff"/><ellipse cx="230" cy="424" rx="17" ry="19" fill="#fff"/><circle cx="173" cy="429" r="8" fill="#1d2142"/><circle cx="227" cy="429" r="8" fill="#1d2142"/><path d="M150 400l32 12M250 400l-32 12" stroke-width="6"/><path d="M182 454q18-12 36 0" fill="none" stroke-width="4"/></g>
+${braco(64, 446, 1, 1, '#ffc526', 0)}${braco(338, 446, 1, -1, '#43c463', 1)}${onda(446, 80, 24, '#333a83')}${braco(24, 512, .72, -1, '#2f8cf0', 2)}${braco(376, 512, .72, 1, '#ff7a14', 3)}${onda(512, 70, 22, '#272d6b')}
+<g class="boia"><g transform="translate(200 522)"><path d="M-48-10h96q-6 32-24 32h-48q-20 0-24-32z" fill="#f0452f"/><path d="M-48-10h96l-3 9h-90z" fill="#fff"/><path d="M12-10v-28h22v28z" fill="#fff8e6"/><circle cx="23" cy="-24" r="5" fill="#ffe58a"/></g>${caixa(174, 494, '#8b3fc4', -5)}${caixa(196, 496, '#1f7fe8', 6)}</g>${onda(566, 60, 18, '#1f2458')}
+${Array.from({ length: 26 }, (_, i) => `<path class="flo" d="M${(i * 71) % 420 - 10}-14l-4 15" stroke="#aebcff" stroke-width="2.500" opacity=".75" style="animation-duration:${(1.1 + i % 5 * .16).toFixed(2)}s;animation-delay:-${(i * .37 % 2).toFixed(2)}s"/>`).join('')}</g>`;
+  return { cena };
+})();
