@@ -1,6 +1,6 @@
 # Termos de uso e responsabilidade
 
-Versão 4, de 28 de dezembro de 2026.
+Versão 5, de 28 de dezembro de 2026.
 
 Estes termos valem entre você e Carlos Ew, responsável pelo jogo Porto Prisma. Contato: ewscompany16@gmail.com.
 
@@ -22,7 +22,7 @@ Moedas, pérolas, vidas, vantagens, peças da vila e skins (visuais de construç
 
 ## 5. Anúncios e compras
 
-- Os anúncios desta versão são simulados. O jogo não exibe publicidade de terceiros.
+- Esta versão não exibe anúncios.
 - Pérolas podem ser ganhas jogando. A compra de pérolas com dinheiro só existe no aplicativo instalado pelo Google Play, quando a loja a oferecer. Nas outras versões, os botões de compra ficam desativados e nada é cobrado.
 - O preço final é o que o Google Play mostra antes de você confirmar. O pagamento é feito pelo Google Play, e o jogo não recebe os dados do seu cartão.
 - Menores de 18 anos só podem comprar com autorização de um dos pais ou responsável.
@@ -45,7 +45,7 @@ Moedas, pérolas, vidas, vantagens, peças da vila e skins (visuais de construç
 
 ## 8. Atualizações
 
-O aplicativo instalado fora do Google Play consulta o GitHub ao abrir e baixa versões novas do jogo. Quando a parte Android muda, ele abre o download do novo instalador, e você decide se instala. Se o aplicativo tiver sido instalado pelo Google Play, as atualizações vêm somente pelo Google Play.
+O aplicativo instalado fora do Google Play, inclusive por outras lojas, consulta o GitHub ao abrir e baixa versões novas do jogo. Quando a parte Android muda, ele abre o download do novo instalador, e você decide se instala. Se o aplicativo tiver sido instalado pelo Google Play, as atualizações vêm somente pelo Google Play.
 
 ## 9. Uso permitido
 

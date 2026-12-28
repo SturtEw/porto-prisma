@@ -21,6 +21,12 @@ O número da versão é a quantidade de commits. Ao mudar algo em `android/` que
 
 [Termos](https://sturtew.github.io/porto-prisma/termos.html) · [Privacidade](https://sturtew.github.io/porto-prisma/privacidade.html) · [Excluir conta](https://sturtew.github.io/porto-prisma/excluir-conta.html)
 
+## Outras lojas (APKPure e GetApps)
+
+Envie `porto-prisma.apk`. Só instalações do Google Play deixam de se atualizar pelo GitHub: quem baixa por outras lojas recebe cada release ao abrir o jogo.
+
+Em `config/nuvem.json`, `anuncios` liga os botões de anúncio, que ainda são simulados, e `pularFaseTeste` liga o salto de fase, só para testes.
+
 ## Google Play
 
 A política do Google Play só permite atualizar pelo próprio Google Play. O app detecta quando foi instalado por lá e desliga a atualização pelo GitHub. Cada release traz também o `porto-prisma.aab`, formato pedido pelo Play Console. Se o Google Play assinar o app, cadastre no Firebase também a digital SHA-1 da chave do Google Play, ou o login falhará.

@@ -1,6 +1,6 @@
 # Política de Privacidade do Porto Prisma
 
-Versão 4, de 28 de dezembro de 2026.
+Versão 5, de 28 de dezembro de 2026.
 
 O responsável pelo tratamento dos dados (controlador) é Carlos Ew. Contato para assuntos de privacidade: ewscompany16@gmail.com.
 
