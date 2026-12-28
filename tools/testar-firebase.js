@@ -10,4 +10,5 @@ async function confere(nome, url, opt, http, texto) { const r = await fetch(url,
   await confere('leitura sem conta bloqueada', doc, {}, 403, 'PERMISSION_DENIED');
   await confere('gravação sem conta bloqueada', doc, { method: 'PATCH', body: JSON.stringify({ fields: { dados: { stringValue: '{}' }, versao: { integerValue: '1' } } }) }, 403, 'PERMISSION_DENIED');
   await confere('exclusão sem conta bloqueada', doc, { method: 'DELETE' }, 403, 'PERMISSION_DENIED');
+  for (const c of ['perfis', 'codigos', 'pedidos', 'amizades', 'facebook']) await confere(c + ' sem conta bloqueado', doc.replace('/saves/', '/' + c + '/'), {}, 403, 'PERMISSION_DENIED');
   process.exit(falhas ? 1 : 0); })();
