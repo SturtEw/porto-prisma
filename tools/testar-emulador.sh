@@ -14,7 +14,7 @@ adb exec-out screencap -p > dist/emulador.png || true
 set -- $(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' '); L=$1; A=$2
 toca() { adb shell input tap $((L*$1/100)) $((A*$2/100)); sleep 3; }
 toca 50 73; adb exec-out screencap -p > dist/emulador-vila.png || true
-toca 50 93; adb exec-out screencap -p > dist/emulador-fase.png || true
+toca 38 80; adb exec-out screencap -p > dist/emulador-fase.png || true
 toca 50 49; adb exec-out screencap -p > dist/emulador-jogada.png || true
 adb logcat -b crash -d | grep -A15 "Process: br.com.portoprisma.jogo" && { echo "::error::O app travou no emulador"; exit 1; }
 [ "${ok:-}" = 1 ] || { adb logcat -d | grep -iE "chromium|PortoPrisma" | tail -30; echo "::error::O jogo não carregou no emulador"; exit 1; }
