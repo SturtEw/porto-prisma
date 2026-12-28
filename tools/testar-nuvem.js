@@ -1,6 +1,6 @@
 // Simula Google, Firebase Auth e Firestore para testar login, conflito e exclusão.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
-(async () => { process.chdir(path.join(__dirname, '..')); const html = fs.readFileSync('dist/index.html', 'utf8').replace(/const NUVEM_CONFIG = .*?;/, 'const NUVEM_CONFIG = {apiKey:"k",projectId:"p",webClientId:"w"};');
+(async () => { process.chdir(path.join(__dirname, '..')); const html = fs.readFileSync('dist/index.html', 'utf8').replace(/const NUVEM_CONFIG = [\s\S]*?;/, 'const NUVEM_CONFIG = {apiKey:"k",projectId:"p",webClientId:"w"};');
   const srv = http.createServer((q, r) => { r.setHeader('Content-Type', 'text/html'); r.end(html); }).listen(0), url = 'http://localhost:' + srv.address().port;
   let db = null, n = 0, off = false, contas = 1; const log = [];
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });

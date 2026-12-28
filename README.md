@@ -27,6 +27,8 @@ A política do Google Play só permite atualizar pelo próprio Google Play. O ap
 
 ### Venda de pérolas
 
+**Desligada hoje.** Para ligar, mude `vendaPerolas` para `true` em `config/nuvem.json`. No mesmo arquivo, `perolasTeste` liga o botão de +500 pérolas, só para testes.
+
 O código usa o Google Play Billing e só liga no app instalado pelo Google Play. No Play Console, crie dois produtos únicos ativos, com estes IDs exatos: `perolas_300` (sugestão R$ 1,99) e `perolas_900` (sugestão R$ 4,99). O jogo mostra o preço cadastrado lá.
 
 ## Amigos e Facebook
